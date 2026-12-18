@@ -8,10 +8,10 @@ import { GlassLayer, type GlassLayerProps } from './liquid-glass/glass-layer'
 
 type Rule = { selector: string; props: GlassLayerProps }
 
-// Main action buttons: tinted glass in the button's own ink colour, swells and pulls.
-// Language switch and bottom bar: clear frosted glass that stays still.
+// The parts of the app that stay on screen: clear frosted glass that stays still.
+// Buttons inside the screens have no glass: screens slide in and are redrawn often, and on an
+// Android phone the glass under such a button was drawn in the wrong place over its label.
 const RULES: Rule[] = [
-  { selector: '.big', props: { material: 'tinted' } },
   { selector: '#langSeg', props: { material: 'clear', swell: false, blur: 3, tint: 0.55 } },
   { selector: '.bnav', props: { material: 'clear', swell: false, blur: 10, tint: 0.7 } },
 ]

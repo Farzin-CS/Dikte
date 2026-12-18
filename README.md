@@ -26,7 +26,7 @@ Every word in the lessons has its Persian meaning, and German nouns come with th
 - **Progress.** Grade chart, practice calendar, daily streak, most frequent mistake types and a review box for misspelled words.
 - **Your own texts.** Paste any German or English text and Dikte splits it into sentences.
 - **Lessons included.** 7 German and 5 English lessons in three levels, with 96 words and their Persian meanings.
-- **Liquid Glass.** The main buttons, the language switch and the mobile bottom bar are drawn as refracting glass with [Liquid Glass](https://liquidglass.onemorethink.dev/docs). Browsers without WebGL2 keep the plain look.
+- **Liquid Glass.** The language switch and the mobile bottom bar are drawn as frosted, refracting glass with [Liquid Glass](https://liquidglass.onemorethink.dev/docs). Browsers without WebGL2 keep the plain look.
 - **Offline and installable.** Fonts and files are stored on the device, and it installs like an app. Light and dark themes, with reduced-motion support.
 
 Dikte uses the device's own German or English voice. If the device has none for that language, Dikte shows the sentence for 3 seconds instead.

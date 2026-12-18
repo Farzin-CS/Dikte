@@ -51,7 +51,7 @@ Smooth and alive, never in the way.
 - Article drill: the right article pops into its slot in its colour; a wrong button shakes once.
 - Grade: a red stamp drops in with a spring.
 - Progress chart: the line draws itself.
-- Liquid Glass: main buttons are tinted glass that swells under the finger and can be pulled; the language switch and bottom bar are clear frosted glass that stays still. Without WebGL2 the CSS look above stays, so every glass host must still look right without it.
+- Liquid Glass: the language switch and the bottom bar are clear frosted glass that stays still. Buttons inside screens keep the CSS look: screens slide in and are redrawn, and glass under them was misdrawn on Android. Without WebGL2 the CSS look above stays, so every glass host must still look right without it.
 - `prefers-reduced-motion: reduce` turns all of it off. Keep that rule last in the CSS.
 
 ## Never do

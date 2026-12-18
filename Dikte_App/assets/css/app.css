@@ -353,7 +353,4 @@ button.wchip:hover{transform:translateY(-2px)}
 .rule>span .lat{color:var(--g);font-weight:800}
 .rule small{grid-column:1/-1;color:var(--soft);font-size:13px}
 .words.lat span{font-family:Mirza,Vazirmatn,serif}
-/* Liquid Glass hosts. Once the glass draws (data-glass-ready), it answers hover and press
-   itself, so the CSS lift and press scale step aside to avoid a double movement. */
-.big[data-glass-ready]{transform:none!important;box-shadow:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.w,.tip,.wchip{opacity:1}.face{transition:none}.chart .ln{stroke-dasharray:none}}
