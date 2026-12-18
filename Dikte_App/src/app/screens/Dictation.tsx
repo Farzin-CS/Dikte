@@ -6,9 +6,9 @@ import { toast } from '@/components/liquid-glass/glass-toast'
 import * as st from '../../lib/store.js'
 import { check, grade } from '../../lib/check.js'
 import { LANGS, LEVELS, LESSONS, wordsOf } from '../../lib/lessons.js'
-import { say, stop } from '../../lib/speech.js'
+import { say, stop, setRate } from '../../lib/speech.js'
 import { S, app, emit, go, allSources, source, pickId, setPick, markPractice, type Source } from '../state'
-import { Dots, FixBox, Icon, KeyBar, Medal, Stamp, Tips, WordChips, fa, headFor, Btn } from '../ui'
+import { Dots, FixBox, Icon, KeyBar, Medal, Stamp, Tips, WordChips, fa, headFor, Btn, VoiceTip } from '../ui'
 
 export function startSession(src: Source | { t: string; id: string; s: string[]; w?: any[] }, kind: 'dict' | 'review' = 'dict') {
   stop()
@@ -137,7 +137,7 @@ function Session({ P }: { P: any }) {
         <div className={'wave' + (playing ? ' on' : '')} aria-hidden="true">{Array.from({ length: 12 }, (_, k) => <i key={k} />)}</div>
         <GlassTabs size="sm" aria-label="سرعت خواندن" value={S.settings.rate >= 0.85 ? '1' : '0.7'}
           options={[{ value: '0.7', label: 'آرام' }, { value: '1', label: 'عادی' }]}
-          onValueChange={(v: string | null) => { S.settings.rate = Number(v || 1); st.save(); emit() }} />
+          onValueChange={(v: string | null) => { S.settings.rate = Number(v || 1); setRate(S.settings.rate); st.save(); emit() }} />
         <span className="kbd">{unit} {fa(P.i + 1)} از {fa(P.s.length)}</span>
       </div>
       {P.noVoice && P.phase === 'listen' && (
@@ -145,6 +145,7 @@ function Session({ P }: { P: any }) {
           <b>این دستگاه صدای {(LANGS as any)[P.lang].name} ندارد.</b> بهتر است یک نفر {unit} را بلند بخواند. اگر تنها هستی، {unit} را چند ثانیه نشان می‌دهیم.
           <div className="mt-2"><Btn size="sm" className="bg-paper text-ink" onClick={showFlash}>نشان بده</Btn></div>
           <span className="flash lat" dir="ltr" aria-live="polite" style={{ opacity: flash ? 1 : 0 }}>{flash}</span>
+          <VoiceTip langs={[P.lang]} always intro={false} />
         </div>
       )}
       {P.phase === 'listen' ? (

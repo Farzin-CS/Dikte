@@ -7,10 +7,10 @@ import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
 import { Switch } from '@/components/liquid-glass/controls/Switch'
 import * as st from '../lib/store.js'
 import { LANGS } from '../lib/lessons.js'
-import { hasVoice, stop } from '../lib/speech.js'
+import { hasVoice, stop, voiceName } from '../lib/speech.js'
 import { S, app, emit, useTick, ROUTES, setLang, type Lang, type Route } from './state'
 import { ConfirmDialog, confirm } from './confirm'
-import { Icon, fa } from './ui'
+import { Icon, fa, VoiceTip } from './ui'
 import Home from './screens/Home'
 import Dictation from './screens/Dictation'
 import Cards from './screens/Cards'
@@ -42,7 +42,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt 
 function Settings() {
   const dark = isDark() ? 'dark' : 'light'
   const pen = dark === 'dark' ? '#8ea2ff' : '#2340c4'
-  const v = (l: Lang) => (hasVoice(l) ? 'صدای ' + LANGS[l].name + ' دارد' : 'صدای ' + LANGS[l].name + ' ندارد')
+  const v = (l: Lang) => LANGS[l].name + ' ' + (hasVoice(l) ? '«' + voiceName(l) + '»' : 'ندارد')
   const reset = async () => {
     if (!(await confirm({ title: 'همه آمار پاک شود؟', text: 'کارنامه، کارت‌ها، آرتیکل‌ها و آمار اشتباه‌ها پاک می‌شوند. متن‌های خودت و تنظیمات می‌مانند.', yes: 'پاک کن' }))) return
     st.resetAll(); app.P = app.C = app.A = null; emit(); toast('پاک شد')
@@ -64,7 +64,8 @@ function Settings() {
           </div>
           <Switch label="خواندن خودکار جمله بعد" description="جمله بعدی خودش پخش می‌شود" theme={dark} color={pen} checked={S.settings.auto !== false}
             onChange={(on: boolean) => { S.settings.auto = on; st.save(); emit() }} />
-          <p className="m-0 opacity-80">این دستگاه {v('de')} و {v('en')}.{hasVoice('de') && hasVoice('en') ? '' : ' صدای نبودن را می‌توانی در تنظیمات زبان گوشی یا کامپیوتر نصب کنی، یا یک نفر جمله‌ها را بلند بخواند.'}</p>
+          <p className="m-0 opacity-80">درس‌های آماده با صدای طبیعی ضبط‌شده خوانده می‌شوند. متن‌های خودت با صدای این دستگاه: {v('de')}، {v('en')}.</p>
+          <VoiceTip langs={['de', 'en']} intro={false} />
         </div>
         <GlassDialogFooter stack>
           {installEvt && <GlassDialogClose variant="solid" onClick={async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; emit() }}>نصب دیکته روی دستگاه</GlassDialogClose>}
