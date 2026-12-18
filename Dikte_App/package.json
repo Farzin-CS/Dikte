@@ -1,13 +1,15 @@
 {
   "name": "dikte-app",
-  "version": "3.1.0",
+  "version": "4.0.0",
   "description": "German and English spelling practice for Persian speakers: dictation with red-pen correction, word cards with Persian meanings, and German article drills.",
   "type": "module",
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "start": "npx --yes serve -l 3000 .",
-    "build:glass": "esbuild glass/mount.tsx --bundle --format=esm --minify --target=es2020 --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --legal-comments=eof --outfile=assets/vendor/glass.js"
+    "start": "vite",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "repository": {
     "type": "git",
@@ -15,12 +17,20 @@
   },
   "license": "MIT",
   "engines": {
-    "node": ">=18"
+    "node": ">=20.19"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "esbuild": "^0.28.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

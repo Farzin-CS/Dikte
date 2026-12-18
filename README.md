@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="Dikte_App/assets/icons/icon-192.png" alt="Dikte icon" width="96" height="96">
+<img src="Dikte_App/public/assets/icons/icon-192.png" alt="Dikte icon" width="96" height="96">
 
 # Dikte
 
@@ -20,49 +20,45 @@ Every word in the lessons has its Persian meaning, and German nouns come with th
 - **Red-pen correction.** Wrong words are crossed out with the right spelling above them, and each mistake has a tip in Persian.
 - **German spelling rules.** Capitalised nouns, ä ö ü ß, ie and ei, double letters, and a final d that sounds like t. A capital-letter slip, ae for ä or ss for ß costs half a point.
 - **English spelling rules.** Silent letters such as know and write, double letters, ie and ei, and the capital I.
-- **Special-letter keys.** Buttons for ä ö ü ß under the answer box, so no German keyboard is needed.
+- **Special-letter keys.** Buttons for ä ö ü ß and Ä Ö Ü under the answer box, so no German keyboard is needed.
 - **Word cards.** See the word and recall its Persian meaning, or see the meaning and write the word. Review follows a Leitner schedule.
 - **Article drill.** Practice for der, die and das, colour-coded across the app: der blue, die pink, das green.
 - **Progress.** Grade chart, practice calendar, daily streak, most frequent mistake types and a review box for misspelled words.
 - **Your own texts.** Paste any German or English text and Dikte splits it into sentences.
 - **Lessons included.** 7 German and 5 English lessons in three levels, with 96 words and their Persian meanings.
-- **Liquid Glass.** The language switch and the mobile bottom bar are drawn as frosted, refracting glass with [Liquid Glass](https://liquidglass.onemorethink.dev/docs). Browsers without WebGL2 keep the plain look.
+- **Today screen.** One card shows the next thing to do today (dictation, review, cards, then articles) and how many of today's tasks are done, next to your streak for the week.
+- **Liquid Glass interface.** Every button, tab, menu, dialog, slider, switch and notice is a [Liquid Glass](https://liquidglass.onemorethink.dev/docs) component. On devices without WebGL2 each one draws as a plain frosted panel instead.
 - **Offline and installable.** Fonts and files are stored on the device, and it installs like an app. Light and dark themes, with reduced-motion support.
 
 Dikte uses the device's own German or English voice. If the device has none for that language, Dikte shows the sentence for 3 seconds instead.
 
 ## Usage
 
-1. Choose German or English at the top.
-2. Pick a lesson, or add your own text with **+ My own text**.
-3. Press play, type what you hear and press **Check**.
+1. Choose German (DE) or English (EN) at the top.
+2. On **Today**, press the button on the card. It starts the next task for the day.
+3. In a dictation, press play, type what you hear and press **Check**.
 4. Read the corrections. The lesson words in that sentence are listed below them with their meaning and article colour.
-5. Open **Cards** to practise word meanings, and **Articles** to practise der, die and das.
+5. Use the bar at the bottom for **Dictation**, **Cards**, **Articles** and **Progress**. Your own texts are on the Dictation screen.
+6. The gear button opens the settings: theme, reading speed, reading the next sentence by itself, installing the app and clearing the data.
 
-To install it as an app, use the install icon in the address bar in Chrome or Edge, or **Share > Add to Home Screen** in Safari on iPhone and iPad.
+To install it as an app, use **Install** in the settings or the install icon in the address bar in Chrome or Edge, or **Share > Add to Home Screen** in Safari on iPhone and iPad.
 
 ## Run it locally
 
-Dikte is plain HTML, CSS and JavaScript with ES modules and no build step to run it. It needs a local web server, because browsers block ES modules on `file://` pages.
+Dikte is a React app built with Vite and Tailwind CSS 4. It needs Node.js 20.19 or newer.
 
 ```bash
 git clone https://github.com/Farzin-CS/Dikte.git
 cd Dikte/Dikte_App
-npx serve .
-```
-
-Open the address that `serve` prints.
-
-The glass layer is a prebuilt file, `assets/vendor/glass.js`, committed with the app. Rebuild it only after changing `glass/`:
-
-```bash
 npm install
-npm run build:glass
+npm run dev
 ```
+
+Open the address that Vite prints. `npm run build` writes the site to `Dikte_App/dist`, and `npm run preview` serves that build.
 
 ## Tests
 
-The checking engine and the lessons have tests that run on Node.js 18 or newer:
+The checking engine and the lessons have tests that run on Node.js:
 
 ```bash
 cd Dikte_App
@@ -71,18 +67,18 @@ npm test
 
 ## Deploy
 
-Dikte is a static site: put the `Dikte_App` folder on any static host. On Netlify, the `netlify.toml` at the repository root publishes `Dikte_App` with no build command.
+On Netlify, the `netlify.toml` at the repository root builds `Dikte_App` with `npm ci && npm run build` and publishes `Dikte_App/dist`. Any static host works the same way: build, then upload `dist`.
 
 ## Project layout
 
 | Path | Contents |
 |---|---|
-| `Dikte_App/index.html` | The app page |
-| `Dikte_App/assets/js/` | `check.js` (marking engine), `lessons.js`, `store.js` (local storage, Leitner boxes, streak), `speech.js`, `app.js` |
-| `Dikte_App/glass/` | `mount.tsx` (which elements get glass) and `liquid-glass/` (library files copied unchanged) |
-| `Dikte_App/assets/vendor/glass.js` | The built glass layer, loaded only where WebGL2 exists |
-| `Dikte_App/assets/fonts/` | Vazirmatn, Mirza and Lalezar, stored with the app |
-| `Dikte_App/sw.js` | Service worker for offline use |
+| `Dikte_App/index.html` | The page Vite builds from |
+| `Dikte_App/src/app/` | `App.tsx` (header, bottom bar, settings), `state.ts`, `ui.tsx`, `confirm.tsx` and `screens/` (Today, Dictation, Cards, Articles, My own text, Progress) |
+| `Dikte_App/src/lib/` | `check.js` (marking engine), `lessons.js`, `store.js` (local storage, Leitner boxes, streak), `speech.js` |
+| `Dikte_App/src/components/liquid-glass/` | Liquid Glass components, copied unchanged with their license |
+| `Dikte_App/src/styles.css` | Colours, fonts and the notebook styles |
+| `Dikte_App/public/` | Fonts, icons, `manifest.json` and `sw.js` (service worker for offline use) |
 | `Dikte_App/tests/` | Node tests |
 | `Dikte_App/DESIGN.md` | Colours, fonts, motion and the "never do" list |
 
@@ -92,4 +88,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Work on a `feature/...` or `fix/...` bra
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Font licenses are in `Dikte_App/assets/fonts/`. Liquid Glass is by Bilal Gürsen under the MIT license, in `Dikte_App/glass/liquid-glass/LICENSE`. React and React DOM, bundled into `glass.js`, are MIT.
+MIT. See [LICENSE](LICENSE). Font licenses are in `Dikte_App/public/assets/fonts/`. Liquid Glass is by Bilal Gürsen under the MIT license, in `Dikte_App/src/components/liquid-glass/LICENSE`. React and React DOM are MIT, and UI SDK (`@ui-sdk/react`, `@ui-sdk/core`), which the glass components are built on, is Apache-2.0.

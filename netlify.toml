@@ -1,8 +1,12 @@
-# Netlify settings for the whole repo. The app lives in Dikte_App/,
-# so Netlify must publish that folder (the repo root has no index.html).
+# Netlify settings for the whole repo. The app lives in Dikte_App/:
+# Netlify builds it there with Vite and publishes Dikte_App/dist.
 [build]
-  publish = "Dikte_App"
-  command = ""
+  base = "Dikte_App"
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
 
 [[headers]]
   for = "/*"

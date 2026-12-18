@@ -14,7 +14,6 @@ A lined school notebook for a Persian speaker learning German or English. The le
 | `--ink` | #141a3a | #e4e8ff | text |
 | `--soft` | #5a6290 | #9aa3d6 | secondary text |
 | `--pen` | #2340c4 | #8ea2ff | learner's writing, main buttons |
-| `--band` | #1b2a8a | #111847 | top band |
 | `--red` | #d9202b | #ff6168 | corrections only |
 | `--ok` | #1f7a4d | #5fd49a | correct, done |
 
@@ -33,31 +32,38 @@ Use the same colour for an article everywhere: cards, the article drill, word ch
 - **Vazirmatn** (400, 600, 800): all interface text.
 - **Mirza**: anything the learner writes or reads as dictation text (handwriting feel). Its Latin subset covers ä ö ü ß.
 - **Lalezar**: big titles and the grade stamp only.
-- Fonts are self-hosted in `assets/fonts` so the app works offline.
+- Fonts are self-hosted in `public/assets/fonts` so the app works offline.
 
 ## Layout
 - `dir="rtl"`, `lang="fa"` on the page. Use logical CSS (`inset-inline-start`, `margin-inline-start`), never left/right for layout.
 - German and English text gets `dir="ltr"` and its own `lang` (`de` or `en`). Inside a Persian sentence, wrap it in `<bdi>` so it doesn't scramble the order.
-- Numbers shown to the learner are Persian digits (`fa()` in `app.js`).
-- Desktop: tabs in the top band. Mobile (≤760px): floating bottom bar.
-- Radius: 22px cards, 99px buttons, 14px chips. Generous padding.
+- Numbers shown to the learner are Persian digits (`fa()` in `src/app/ui.tsx`).
+- Today is one notebook card with the next task and one big button, plus the streak card. Everything else lives on its own screen.
+- Navigation: a glass tab bar fixed at the bottom on every screen size. Below 520px it shows icons only.
+- Radius: 24px cards, full pill buttons, 14px chips. Generous padding.
+
+## Components
+- Every control is a Liquid Glass component from `src/components/liquid-glass`: `GlassButton`, `GlassTabs`, `GlassSelect`, `GlassButtonGroup`, `GlassDialog` and `createConfirm`, `GlassInput`, `GlassToaster`, and the `RangeSlider` and `Switch` controls.
+- Colour a button with a Tailwind `bg-*` class from the theme (`bg-pen text-on-pen`, `bg-page text-ink`, `bg-g` for an article colour). Customise only through props, `className` and `--glass-tint`.
+- Cards, the notebook paper and the word card are plain CSS, not glass.
 
 ## Motion
 Smooth and alive, never in the way.
-- Page change: View Transitions, 0.35s, `cubic-bezier(.2,.8,.2,1)`.
-- Buttons: spring on press (`--spring`), lift 2px on hover.
+- Page change: the new screen fades in with opacity only, 0.35s, `cubic-bezier(.2,.8,.2,1)`.
+- Buttons: the glass itself reacts to press and drag.
 - Correction: words appear one by one like a pen writing (0.07s apart, left to right for German and English); tips rise in after.
-- Word card: flips in 3D with a spring.
-- Article drill: the right article pops into its slot in its colour; a wrong button shakes once.
+- Word card: flips in 3D with a spring. The card is plain paper; its glass buttons sit outside it.
+- Article drill: the right article pops into its slot in its colour.
 - Grade: a red stamp drops in with a spring.
 - Progress chart: the line draws itself.
-- Liquid Glass: the language switch and the bottom bar are clear frosted glass that stays still. Buttons inside screens keep the CSS look: screens slide in and are redrawn, and glass under them was misdrawn on Android. Without WebGL2 the CSS look above stays, so every glass host must still look right without it.
+- Glass is measured where it sits on the page. Never put a CSS transform animation, a shake or a view transition on glass or on anything that contains glass: on Android this drew the glass in the wrong place. Move screens with opacity only.
+- Without WebGL2 each component draws a plain frosted panel, so every screen must still read well without the glass.
 - `prefers-reduced-motion: reduce` turns all of it off. Keep that rule last in the CSS.
 
 ## Never do
 - Never show the dictation sentence while the learner is writing (except the 3-second fallback when the device has no voice for that language).
 - Never teach a German noun without its article.
-- Never edit the files in `glass/liquid-glass/`; change settings in `glass/mount.tsx` and rebuild.
+- Never edit the files in `src/components/liquid-glass/`. Change the look through props, `className` and `--glass-tint`.
 - No CDN files at run time (no Tailwind CDN, no Google Fonts link).
 - No Arabic ي or ك in texts; use Persian ی and ک.
 - No fake numbers. Every stat on screen comes from the learner's own practice.
