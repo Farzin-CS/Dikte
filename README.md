@@ -4,8 +4,8 @@
 
 # Dikte
 
-**Persian dictation practice that works like a real school dictation.**
-Listen to a sentence, write it down, and get a red-pen correction and a grade out of 20.
+**German and English spelling practice for Persian speakers.**
+Listen to a sentence, write it down, and get a red-pen correction and a grade out of 20. Learn what the words mean with cards, and learn German articles (der, die, das) with colours.
 
 [![PWA](https://img.shields.io/badge/PWA-offline%20ready-1b2a8a?style=flat-square)](https://web.dev/progressive-web-apps/)
 [![No build step](https://img.shields.io/badge/build-none-555?style=flat-square)](#run-it-locally)
@@ -17,37 +17,48 @@ Listen to a sentence, write it down, and get a red-pen correction and a grade ou
 
 ## What it does
 
-Dikte reads a Persian sentence aloud and keeps the text hidden, so you write it from what you hear, the way a teacher gives dictation in class. When you finish, it marks your writing the way a teacher would and explains each mistake.
+Dikte is for people whose first language is Persian and who are learning German or English. It reads a German or English sentence aloud and keeps the text hidden, so you write it from what you hear, the way a teacher gives dictation in class. When you finish, it marks your writing like a teacher with a red pen and explains each mistake in Persian.
 
-It runs in the browser, works offline, and keeps all your data on your own device.
+Every word in the lessons also has its Persian meaning, so you can practise the meaning with cards. German nouns come with their article, and Dikte has its own drill for der, die and das.
+
+The screens are in Persian, right to left. It runs in the browser, works offline, and keeps all your data on your own device.
 
 ## Features
 
 | Feature | What you get |
 |---|---|
+| **German and English** | Switch the language at the top. Lessons, cards and progress are kept per language. |
 | **Real dictation** | The sentence is read aloud and stays hidden until you check your answer. |
-| **Red-pen correction** | Wrong words are crossed out, with the right spelling written above them. |
-| **Sound-alike letters** | Clear tips for letters that sound the same: ز ذ ض ظ, س ص ث, ت ط, ه ح, ق غ, and ا ع. |
-| **Half-space rule** | Writing «می روم» instead of «می‌روم» costs half a point, not a full point. |
+| **Red-pen correction** | Wrong words are crossed out, with the right spelling written above them. Tips are in Persian. |
+| **German spelling rules** | Capital letters for nouns, ä ö ü ß, ie and ei, double letters, and a final d that sounds like t. Writing ae for ä or ss for ß costs half a point. |
+| **English spelling rules** | Silent letters (know, write), double letters, ie and ei, and capital I. |
+| **Special-letter keys** | Buttons for ä ö ü ß under the answer box, so you don't need a German keyboard. |
+| **Word cards** | See the word and recall the Persian meaning, or see the meaning and write the word. Cards you know come back later; cards you don't know come back tomorrow (Leitner system). |
+| **German articles** | A drill for der, die and das. der is blue, die is pink and das is green, everywhere in the app. You hear "der Hund" after each answer and see the plural and any ending rule. |
 | **Grade out of 20** | Like a school grade, with a red stamp at the end. |
-| **My letters map** | Shows which sound-alike letters you mix up most often. |
-| **Review box** | Words you got wrong come back on later days until you learn them (Leitner system). |
-| **Daily streak** | One dictation a day keeps the streak going, with your best streak saved. |
-| **Progress report** | A chart of your grades, a calendar of practice days, and your average. |
-| **My own texts** | Paste any Persian text; Dikte splits it into sentences and marks the hard letters. |
-| **10 ready lessons** | Three levels: easy, medium and hard. |
+| **My mistakes** | Shows which kinds of mistake you make most often, so you know what to work on. |
+| **Review box** | Words you spelled wrong come back on later days until you write them right. |
+| **Daily streak** | Any practice (dictation, cards or articles) keeps the streak going. Your best streak is saved. |
+| **Progress report** | A chart of your grades, a calendar of practice days, your average and your article score. |
+| **My own texts** | Paste any German or English text. Dikte splits it into sentences and marks the hard spots. |
+| **Ready lessons** | 7 German and 5 English lessons in three levels, with 96 words and their Persian meanings. |
 | **Offline and installable** | Fonts and files are stored on the device, and you can install it like an app. |
-| **Dark mode and full RTL** | Proper right-to-left layout, light and dark themes, and reduced-motion support. |
+| **Dark mode and full RTL** | Persian right-to-left screens, light and dark themes, and reduced-motion support. |
 
-> **About the voice:** Dikte uses your device's own Persian voice to read sentences. If your device has no Persian voice, Dikte shows the sentence for 3 seconds instead.
+> **About the voice:** Dikte uses your device's own German or English voice. If your device has no voice for that language, Dikte shows the sentence for 3 seconds instead, or someone can read it aloud.
 
 ## How to use it
 
-1. Open Dikte and pick a lesson, or add your own text under **Write**.
-2. Press play and listen to the sentence. You can slow the voice down in the settings.
-3. Type what you heard and press **Check**.
-4. Read the red-pen corrections and tips, then go on to the next sentence.
-5. At the end you see your grade. Your streak, progress report and review box update by themselves.
+1. Open Dikte and choose German or English at the top.
+2. Pick a lesson, or add your own text with **+ My own text**.
+3. Press play, listen, type what you heard and press **Check**.
+4. Read the red-pen corrections and tips. Under them you see the lesson's words in that sentence, with their meaning and article colour.
+5. Go to **Cards** to practise what the words mean, and to **Articles** to practise der, die and das.
+6. Your streak, progress report, mistakes and review box update by themselves.
+
+## Where Dikte came from
+
+The first version of Dikte (August 2025) was a Persian dictation app. Dikte 3 turns it into what it is meant to be: German and English spelling practice for Persian speakers. If you used an older version, your practice days, streak and history stay.
 
 ## Run it locally
 
@@ -61,7 +72,7 @@ npx serve .
 
 Then open the address that `serve` prints.
 
-To run the tests for the checking engine (Node.js 18 or newer):
+To run the tests for the checking engine and the lessons (Node.js 18 or newer):
 
 ```bash
 cd Dikte_App
@@ -85,7 +96,7 @@ Put the `Dikte_App` folder on any static host. For Netlify, set the base directo
 | Vazirmatn, Mirza, Lalezar | Persian fonts, stored with the app (no CDN) |
 | Service worker | Offline use and installing |
 | localStorage | Saving your progress, only on your device |
-| Web Speech API | Reading sentences aloud |
+| Web Speech API | Reading sentences and words aloud in German and English |
 
 The design rules (colors, fonts, motion and a "never do" list) are in [`Dikte_App/DESIGN.md`](Dikte_App/DESIGN.md). The file layout is in [`Dikte_App/README.md`](Dikte_App/README.md).
 

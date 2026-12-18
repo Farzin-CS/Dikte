@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>دیکته</title>
-<meta name="description" content="تمرین دیکته فارسی: گوش کن، بنویس و مثل معلم با خودکار قرمز تصحیح شو.">
+<meta name="description" content="تمرین املای آلمانی و انگلیسی برای فارسی‌زبان‌ها: گوش کن، بنویس و مثل معلم با خودکار قرمز تصحیح شو. با کارت معنی کلمه‌ها و تمرین آرتیکل.">
 <meta name="theme-color" content="#1b2a8a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
@@ -23,12 +23,15 @@
    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="4" width="26" height="32" rx="5" fill="#fff"/><path d="M10 13h16M10 19h16M10 25h10" stroke="#9fb0ff" stroke-width="2.2" stroke-linecap="round"/><path d="M33 9l-9 16-2 6 5-4 9-16z" fill="#ff6168"/></svg>
    دیکته
   </a>
+  <div class="seg lang" role="group" aria-label="زبان تمرین" id="langSeg">
+   <button type="button" data-lang="de">آلمانی</button><button type="button" data-lang="en">انگلیسی</button>
+  </div>
   <span class="chip" id="streakChip"></span>
   <nav class="tabs" aria-label="بخش‌ها">
    <a href="#home" data-r="home">امروز</a>
    <a href="#practice" data-r="practice">دیکته</a>
-   <a href="#letters" data-r="letters">حروف من</a>
-   <a href="#write" data-r="write">متن خودم</a>
+   <a href="#cards" data-r="cards">کارت‌ها</a>
+   <a href="#art" data-r="art">آرتیکل</a>
    <a href="#history" data-r="history">کارنامه</a>
   </nav>
   <button class="iconbtn" id="setBtn" aria-label="تنظیمات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
@@ -40,9 +43,10 @@
  <section class="view" id="v-home" aria-labelledby="hTitle">
   <div class="home">
    <div class="paper hero"><div class="in">
+    <p class="kicker" id="hKicker"></p>
     <h1 class="disp" id="hTitle"></h1>
     <p class="meta" id="hMeta"></p>
-    <div class="lines hand" id="hLines" aria-hidden="true"></div>
+    <div class="lines hand" id="hLines" aria-hidden="true" dir="ltr"></div>
     <div class="actions" style="margin-top:22px">
      <button class="big" id="startBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>شروع دیکته</button>
      <button class="ghost" id="peekBtn" aria-pressed="false">یک نگاه به متن</button>
@@ -57,21 +61,26 @@
      <div class="wstats" id="weekStats"></div>
     </div>
     <div class="card">
-     <h2>حروف هم‌صدا</h2>
-     <p class="sub">هرچه قرمزتر، بیشتر اشتباه شده.</p>
-     <div class="fam" id="famMini"></div>
+     <h2>برنامه امروز</h2>
+     <p class="sub">دیکته برای املا، کارت برای معنی، آرتیکل برای der و die و das.</p>
+     <div class="plan" id="plan"></div>
     </div>
     <div class="card">
-     <h2>جعبه مرور</h2>
+     <h2>اشتباه‌های من</h2>
+     <p class="sub" id="mistSub"></p>
+     <div id="mistMini"></div>
+    </div>
+    <div class="card">
+     <h2>جعبه مرور املا</h2>
      <p class="sub" id="boxSub"></p>
      <div class="box" id="box" aria-hidden="true"></div>
-     <button class="ghost" data-act="review" id="reviewMini">مرور کلمه‌ها</button>
+     <button class="ghost" data-act="review" id="reviewMini">نوشتن دوباره کلمه‌ها</button>
     </div>
    </div>
   </div>
  </section>
 
- <!-- PRACTICE -->
+ <!-- DICTATION -->
  <section class="view" id="v-practice" aria-labelledby="pTitle">
   <div class="ptop">
    <h2 class="disp" id="pTitle"></h2>
@@ -80,26 +89,38 @@
   <div class="paper"><div class="in" id="pBody"></div></div>
  </section>
 
- <!-- LETTERS -->
- <section class="view" id="v-letters" aria-labelledby="lTitle">
-  <div class="grid2">
+ <!-- FLASHCARDS -->
+ <section class="view" id="v-cards" aria-labelledby="cTitle">
+  <div class="ptop">
+   <h2 class="disp" id="cTitle">کارت‌های کلمه</h2>
+   <div class="dots" id="cDots" aria-hidden="true"></div>
+  </div>
+  <div id="cBody"></div>
+ </section>
+
+ <!-- ARTICLES -->
+ <section class="view" id="v-art" aria-labelledby="aTitle">
+  <div class="ptop">
+   <h2 class="disp" id="aTitle">آرتیکل: der، die یا das؟</h2>
+   <div class="dots" id="aDots" aria-hidden="true"></div>
+  </div>
+  <div id="aBody"></div>
+  <div class="grid2" style="margin-top:22px" id="aSide">
    <div class="card">
-    <h2 class="disp" id="lTitle" style="font-size:32px;color:var(--pen);margin-bottom:6px"></h2>
-    <p class="sub">حروفی که یک صدا دارند ولی شکلشان فرق دارد. هر بار جابه‌جا بنویسی، اینجا ثبت می‌شود.</p>
-    <div id="famList"></div>
+    <h2>رنگ هر آرتیکل</h2>
+    <p class="sub">هر اسم آلمانی یک آرتیکل دارد و باید با آن حفظ شود. در همه دیکته رنگ‌ها یکی است.</p>
+    <div class="legend">
+     <div class="g-der"><b lang="de">der</b><span>مذکر</span></div>
+     <div class="g-die"><b lang="de">die</b><span>مؤنث، و همه جمع‌ها</span></div>
+     <div class="g-das"><b lang="de">das</b><span>خنثی</span></div>
+    </div>
+    <h3 class="h3">پایان‌هایی که آرتیکل را لو می‌دهند</h3>
+    <div class="rules" id="artRules"></div>
    </div>
-   <div class="side">
-    <div class="card">
-     <h2>کلمه‌های مرور امروز</h2>
-     <p class="sub">حرف قرمز همان جایی است که اشتباه کرده بودی.</p>
-     <div class="words" id="reviewWords"></div>
-     <div class="actions"><button class="big" data-act="review" id="reviewBtn">مرور این کلمه‌ها</button></div>
-    </div>
-    <div class="card">
-     <h2>نیم‌فاصله</h2>
-     <p class="sub">«می‌روم» یک کلمه است، نه «می روم». اگر به‌جای نیم‌فاصله فاصله بزنی، نیم نمره کم می‌شود.</p>
-     <div class="words"><span>می‌روم</span><span>کتاب‌ها</span><span>قصه‌ها</span><span>نامه‌ات</span></div>
-    </div>
+   <div class="card">
+    <h2>آرتیکل‌های سخت من</h2>
+    <p class="sub">اسم‌هایی که بیشتر آرتیکلشان را اشتباه زده‌ای.</p>
+    <div class="words lat" id="hardArts"></div>
    </div>
   </div>
  </section>
@@ -109,17 +130,17 @@
   <div class="grid2">
    <div class="paper"><div class="in">
     <h2 class="disp" id="wTitle" style="font-size:32px;color:var(--pen)">دیکته خودت را بساز</h2>
-    <p class="sub">متن را بنویس یا از کتاب بچسبان. دیکته جمله‌ها را جدا می‌کند و حروف سخت را نشان می‌دهد.</p>
+    <p class="sub" id="wSub"></p>
     <label class="sr" for="tName">نام متن</label>
-    <input class="field" id="tName" placeholder="نام متن، مثلاً «درس ۵ فارسی»" maxlength="60" autocomplete="off">
+    <input class="field" id="tName" placeholder="نام متن، مثلاً «درس ۵ کتاب»" maxlength="60" autocomplete="off">
     <label class="sr" for="tText">متن دیکته</label>
-    <textarea class="editor" id="tText" placeholder="متن دیکته را اینجا بنویس…" spellcheck="false"></textarea>
+    <textarea class="editor" id="tText" dir="ltr" spellcheck="false" autocapitalize="off"></textarea>
    </div></div>
    <div class="side">
     <div class="card">
      <h2>پیش‌نمایش</h2>
      <p class="sub" id="tStats"></p>
-     <div class="hl" id="tPrev"></div>
+     <div class="hl" id="tPrev" dir="ltr"></div>
      <div class="actions">
       <button class="big" id="tSave">ذخیره و تمرین</button>
       <button class="ghost" id="tSaveOnly">فقط ذخیره</button>
@@ -139,10 +160,15 @@
   <h2 class="sr" id="hiTitle">کارنامه</h2>
   <div class="stats" id="stats"></div>
   <div class="grid2" style="margin-bottom:22px">
-   <div class="card"><h2>پیشرفت نمره</h2><p class="sub">نمره ۲۰ دیکته آخر. هرچه خط بالاتر برود، بهتر شده‌ای.</p><div class="chart" id="chart"></div></div>
-   <div class="card"><h2>روزهای تمرین</h2><p class="sub">پنج هفته اخیر. هر خانه آبی یعنی آن روز دیکته نوشته‌ای.</p><div class="cal" id="calendar"></div></div>
+   <div class="card"><h2>پیشرفت نمره</h2><p class="sub">نمره ۲۰ تمرین آخر. هرچه خط بالاتر برود، بهتر شده‌ای.</p><div class="chart" id="chart"></div></div>
+   <div class="card"><h2>روزهای تمرین</h2><p class="sub">پنج هفته اخیر. هر خانه آبی یعنی آن روز تمرین کرده‌ای.</p><div class="cal" id="calendar"></div></div>
   </div>
-  <h2 class="disp" style="font-size:26px;color:var(--pen);margin:0 0 12px">دیکته‌های من</h2>
+  <div class="card" style="margin-bottom:22px">
+   <h2 id="mistTitle">اشتباه‌های من</h2>
+   <p class="sub">هر بار اشتباهی بنویسی، نوعش اینجا ثبت می‌شود تا بدانی روی چه چیزی کار کنی.</p>
+   <div id="mistList"></div>
+  </div>
+  <h2 class="disp" style="font-size:26px;color:var(--pen);margin:0 0 12px">تمرین‌های من</h2>
   <div class="list" id="hist"></div>
  </section>
 </main>
@@ -150,8 +176,8 @@
 <nav class="bnav" aria-label="بخش‌ها">
  <a href="#home" data-r="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>امروز</a>
  <a href="#practice" data-r="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 010 6"/></svg>دیکته</a>
- <a href="#letters" data-r="letters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V5h6v14M14 19V9h6v10"/></svg>حروف</a>
- <a href="#write" data-r="write"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>متن من</a>
+ <a href="#cards" data-r="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 012 2v12"/></svg>کارت‌ها</a>
+ <a href="#art" data-r="art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="12" cy="12" r="3"/><circle cx="18" cy="12" r="3"/></svg>آرتیکل</a>
  <a href="#history" data-r="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>کارنامه</a>
 </nav>
 

@@ -1,9 +1,9 @@
 // Everything the app remembers, kept on the device only.
 // It is small, so it all lives in localStorage.
-import { splitSentences } from './check.js';
 
-const KEY = 'dikte-v2';
-const BOX_DAYS = [0, 1, 3, 7, 14]; // Leitner review box: days until the next review
+const KEY = 'dikte-v3';
+const OLD_KEY = 'dikte-v2';
+export const BOX_DAYS = [0, 1, 3, 7, 14]; // Leitner box: days until the next review
 
 export const today = (d = new Date()) => {
   const z = (n) => String(n).padStart(2, '0');
@@ -11,15 +11,46 @@ export const today = (d = new Date()) => {
 };
 const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return today(d); };
 
-const fresh = () => ({ v: 2, settings: { theme: 'auto', rate: 1 }, texts: [], sessions: [], fam: {}, box: [], days: [], learned: 0, migrated: false });
+const fresh = () => ({
+  v: 3,
+  settings: { theme: 'auto', rate: 1, lang: 'de' },
+  texts: [],        // my own texts: {id, t, s:[sentences], lang, created}
+  sessions: [],     // history: {id, date, lang, kind: dict|review|cards|art, title, lost, grade, items}
+  mist: { de: {}, en: {} },  // mistake counts per kind (see CATS in check.js)
+  box: [],          // misspelled words to write again: {w, i, lang, b, due}
+  cards: {},        // flashcards: key -> {b, due}
+  arts: {},         // article answers: key -> {ok, bad}
+  days: [],
+  learned: 0,
+  migrated: false,
+});
 
 export const S = load();
 function load() {
   try {
     const j = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (j && j.v === 2) return Object.assign(fresh(), j, { settings: Object.assign(fresh().settings, j.settings) });
+    if (j && j.v === 3) {
+      const f = fresh();
+      return Object.assign(f, j, { settings: Object.assign(f.settings, j.settings), mist: Object.assign(f.mist, j.mist) });
+    }
   } catch (e) { /* storage blocked or broken: start fresh */ }
-  return fresh();
+  return fromOld();
+}
+// Dikte 2 was Persian dictation. Keep practice days, history and settings;
+// Persian texts and review words don't fit German or English practice.
+function fromOld() {
+  const f = fresh();
+  try {
+    const o = JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+    if (o && o.v === 2) {
+      f.days = o.days || [];
+      f.sessions = (o.sessions || []).map((x) => ({ ...x, lang: 'fa', kind: x.kind === 'review' ? 'review' : 'dict' }));
+      f.settings.theme = (o.settings && o.settings.theme) || 'auto';
+      f.settings.rate = (o.settings && o.settings.rate) || 1;
+      f.migrated = true;
+    }
+  } catch (e) { /* nothing to bring over */ }
+  return f;
 }
 export function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* full or blocked */ }
@@ -49,32 +80,51 @@ export function bestStreak() {
   return best;
 }
 
-/* sound-alike letter counts */
-export function addFam(fam) {
-  for (const k in fam) S.fam[k] = (S.fam[k] || 0) + fam[k];
+/* mistake kinds */
+export function addMist(lang, fam) {
+  const m = S.mist[lang] || (S.mist[lang] = {});
+  for (const k in fam) m[k] = (m[k] || 0) + fam[k];
 }
 
-/* review box */
-export function boxAdd(list) {
+/* misspelled words, written again later */
+export function boxAdd(list, lang) {
   for (const { w, i } of list) {
-    const x = S.box.find((b) => b.w === w);
+    const x = S.box.find((b) => b.w === w && b.lang === lang);
     if (x) { x.b = 0; x.due = today(); x.i = i; }
-    else S.box.push({ w, i, b: 0, due: today() });
+    else S.box.push({ w, i, lang, b: 0, due: today() });
   }
 }
-export const boxDue = () => S.box.filter((x) => x.due <= today());
-export function boxResult(w, ok) {
-  const x = S.box.find((b) => b.w === w);
+export const boxDue = (lang) => S.box.filter((x) => x.lang === lang && x.due <= today());
+export const boxOf = (lang) => S.box.filter((x) => x.lang === lang);
+export function boxResult(w, lang, ok) {
+  const x = S.box.find((b) => b.w === w && b.lang === lang);
   if (!x) return;
   if (!ok) { x.b = 0; x.due = addDays(1); return; }
   if (x.b >= BOX_DAYS.length - 1) { S.box = S.box.filter((b) => b !== x); S.learned = (S.learned || 0) + 1; return; } // learned
   x.b++; x.due = addDays(BOX_DAYS[x.b]);
 }
 
+/* flashcards: a new card is due today; known cards move up a box */
+export const cardOf = (key) => S.cards[key] || null;
+export const cardDue = (key) => { const c = S.cards[key]; return !c || c.due <= today(); };
+export function cardResult(key, ok) {
+  const c = S.cards[key] || (S.cards[key] = { b: 0, due: today() });
+  if (!ok) { c.b = 0; c.due = addDays(1); return; }
+  if (c.b < BOX_DAYS.length - 1) c.b++;
+  else if (!c.done) { c.done = true; S.learned = (S.learned || 0) + 1; }
+  c.due = addDays(BOX_DAYS[c.b] || 1);
+}
+
+/* articles */
+export function artResult(key, ok) {
+  const a = S.arts[key] || (S.arts[key] = { ok: 0, bad: 0 });
+  if (ok) a.ok++; else a.bad++;
+}
+
 /* my texts */
-export function addText(t, sentences) {
+export function addText(t, sentences, lang) {
   const id = 'u' + Date.now().toString(36);
-  S.texts.unshift({ id, t: t || 'متن من', s: sentences, created: today() });
+  S.texts.unshift({ id, t: t || 'متن من', s: sentences, lang, created: today() });
   save();
   return id;
 }
@@ -88,37 +138,11 @@ export function delText(id) {
 /* history */
 export function addSession(rec) {
   S.sessions.unshift(rec);
-  S.sessions = S.sessions.slice(0, 100);
-}
-
-/* bring over texts made in the first version of Dikte */
-const OLD_DEFAULTS = ['سلام و احوالپرسی', 'فصل بهار', 'علم و دانش', 'تاریخ ایران', 'شعر و ادبیات'];
-export async function migrateOld() {
-  if (S.migrated) return 0;
-  S.migrated = true; save();
-  try {
-    if (!indexedDB.databases) return 0;
-    const list = await indexedDB.databases();
-    if (!list.some((d) => d.name === 'DikteAppDB')) return 0;
-    const d = await new Promise((res, rej) => { const r = indexedDB.open('DikteAppDB'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-    if (!d.objectStoreNames.contains('diktas')) { d.close(); return 0; }
-    const rows = await new Promise((res) => { const q = d.transaction('diktas').objectStore('diktas').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); });
-    d.close();
-    let n = 0;
-    for (const r of rows) {
-      if (!r || !r.text || OLD_DEFAULTS.includes(r.title)) continue;
-      const s = splitSentences(r.text);
-      if (!s.length || S.texts.some((t) => t.s.join(' ') === s.join(' '))) continue;
-      S.texts.push({ id: 'm' + (r.id || n) + Date.now().toString(36), t: r.title || 'متن من', s, created: today() });
-      n++;
-    }
-    save();
-    return n;
-  } catch (e) { return 0; }
+  S.sessions = S.sessions.slice(0, 150);
 }
 
 export function resetAll() {
-  const keep = S.settings;
-  Object.assign(S, fresh(), { settings: keep, migrated: true });
+  const keep = { settings: S.settings, texts: S.texts };
+  Object.assign(S, fresh(), keep, { migrated: true });
   save();
 }
