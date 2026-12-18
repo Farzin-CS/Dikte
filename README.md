@@ -1,98 +1,98 @@
-# دیکته — اپلیکیشن تمرین دیکته فارسی
+<div align="center">
 
-<!-- Badges -->
-[![PWA](https://img.shields.io/badge/PWA-Ready-brightgreen?style=flat-square)](https://web.dev/progressive-web-apps/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
-[![Build Status](https://img.shields.io/badge/Build-Stable-brightgreen?style=flat-square)]()
+<img src="Dikte_App/assets/icons/icon-192.png" alt="Dikte icon" width="96" height="96">
 
-## Persian Dictation Practice App
+# Dikte
 
-A professional Persian (Farsi) dictation web application designed to help learners improve their spelling and writing skills through interactive practice sessions.
+**Persian dictation practice that works like a real school dictation.**
+Listen to a sentence, write it down, and get a red-pen correction and a grade out of 20.
+
+[![PWA](https://img.shields.io/badge/PWA-offline%20ready-1b2a8a?style=flat-square)](https://web.dev/progressive-web-apps/)
+[![No build step](https://img.shields.io/badge/build-none-555?style=flat-square)](#run-it-locally)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow?style=flat-square)](LICENSE)
+
+</div>
 
 ---
 
-## 📖 Description | توضیحات
+## What it does
 
-**دیکته** یک اپلیکیشن وب حرفه‌ای برای تمرین دیکته فارسی است. این برنامه با ارائه تمرینات تعاملی، بازخورد فوری و پیگیری پیشرفت، به شما کمک می‌کند تا مهارت‌های نوشتاری خود را بهبود بخشید.
+Dikte reads a Persian sentence aloud and keeps the text hidden, so you write it from what you hear, the way a teacher gives dictation in class. When you finish, it marks your writing the way a teacher would and explains each mistake.
 
-**Dikte** is a professional web application for practicing Persian dictation. Through interactive exercises, instant feedback, and progress tracking, it helps learners improve their Persian spelling and writing skills.
+It runs in the browser, works offline, and keeps all your data on your own device.
 
-## ✨ Features | ویژگی‌ها
+## Features
 
-| | |
+| Feature | What you get |
 |---|---|
-| 🎧 | **دیکته واقعی** — جمله خوانده می‌شود و متن پنهان می‌ماند تا خودت بنویسی |
-| 🖍️ | **تصحیح با خودکار قرمز** — مثل معلم: کلمه غلط خط می‌خورد، درستش بالای آن نوشته می‌شود |
-| 🔤 | **حروف هم‌صدا** — توضیح اشتباه‌های ز/ذ/ض/ظ، س/ص/ث، ت/ط، ه/ح، ق/غ، ا/ع و «و»ی نانوشته |
-| ➖ | **نیم‌فاصله** — «می‌روم» با «می روم» فرق دارد؛ نیم نمره کم می‌شود، نه یک نمره |
-| 💯 | **نمره از ۲۰** — مثل مدرسه، با مهر قرمز |
-| 🗺️ | **نقشه حروف من** — کدام حروف هم‌صدا را بیشتر جابه‌جا می‌نویسی |
-| 📦 | **جعبه مرور (لایتنر)** — کلمه‌های غلط برمی‌گردند تا یاد بگیری |
-| 🔥 | **زنجیره روزانه** — هدف هر روز یک دیکته، با بهترین رکورد |
-| 📈 | **کارنامه و پیشرفت** — نمودار نمره‌ها، تقویم روزهای تمرین و میانگین |
-| 📝 | **متن خودم** — هر متنی را بچسبان؛ جمله‌ها جدا و حروف سخت نشان داده می‌شوند |
-| 🌙 | **حالت تاریک** و طراحی راست‌به‌چپ کامل |
-| ⚡ | **PWA + آفلاین** — فونت‌ها و همه فایل‌ها روی دستگاه، قابل نصب |
+| **Real dictation** | The sentence is read aloud and stays hidden until you check your answer. |
+| **Red-pen correction** | Wrong words are crossed out, with the right spelling written above them. |
+| **Sound-alike letters** | Clear tips for letters that sound the same: ز ذ ض ظ, س ص ث, ت ط, ه ح, ق غ, and ا ع. |
+| **Half-space rule** | Writing «می روم» instead of «می‌روم» costs half a point, not a full point. |
+| **Grade out of 20** | Like a school grade, with a red stamp at the end. |
+| **My letters map** | Shows which sound-alike letters you mix up most often. |
+| **Review box** | Words you got wrong come back on later days until you learn them (Leitner system). |
+| **Daily streak** | One dictation a day keeps the streak going, with your best streak saved. |
+| **Progress report** | A chart of your grades, a calendar of practice days, and your average. |
+| **My own texts** | Paste any Persian text; Dikte splits it into sentences and marks the hard letters. |
+| **10 ready lessons** | Three levels: easy, medium and hard. |
+| **Offline and installable** | Fonts and files are stored on the device, and you can install it like an app. |
+| **Dark mode and full RTL** | Proper right-to-left layout, light and dark themes, and reduced-motion support. |
 
-## 🛠️ Tech Stack | فناوری‌ها
+> **About the voice:** Dikte uses your device's own Persian voice to read sentences. If your device has no Persian voice, Dikte shows the sentence for 3 seconds instead.
 
-| فناوری | توضیح |
-|---|---|
-| **HTML + CSS + JavaScript (ES modules)** | بدون فریم‌ورک و بدون مرحله build |
-| **Vazirmatn، Mirza، Lalezar** | فونت‌های فارسی، روی خود سایت (بدون CDN) |
-| **PWA / Service Worker** | کارکرد آفلاین و نصب به عنوان اپلیکیشن |
-| **localStorage** | همه داده‌ها فقط روی دستگاه کاربر |
-| **Web Speech API** | خواندن جمله‌ها با صدای فارسی دستگاه |
+## How to use it
 
-طراحی (رنگ‌ها، فونت‌ها، حرکت‌ها و «هرگز نکن»ها) در [`Dikte_App/DESIGN.md`](Dikte_App/DESIGN.md) است.
+1. Open Dikte and pick a lesson, or add your own text under **Write**.
+2. Press play and listen to the sentence. You can slow the voice down in the settings.
+3. Type what you heard and press **Check**.
+4. Read the red-pen corrections and tips, then go on to the next sentence.
+5. At the end you see your grade. Your streak, progress report and review box update by themselves.
 
-## 🚀 Installation & Usage | نصب و استفاده
+## Run it locally
 
-### استفاده آنلاین
-پوشه `Dikte_App` را روی هر هاست ساده (مثل Netlify) بگذارید. نیازی به build نیست.
-
-### نصب محلی
+Dikte is plain HTML, CSS and JavaScript with no build step. It needs a local web server, because opening `index.html` straight from the file system blocks ES modules.
 
 ```bash
-# کلون کردن پروژه
 git clone https://github.com/Farzin-CS/Dikte.git
 cd Dikte/Dikte_App
-
-# اجرا با یک سرور محلی (باز کردن مستقیم فایل کار نمی‌کند، چون از ES module استفاده می‌شود)
 npx serve .
+```
 
-# اجرای تست‌های بخش تصحیح
+Then open the address that `serve` prints.
+
+To run the tests for the checking engine (Node.js 18 or newer):
+
+```bash
+cd Dikte_App
 npm test
 ```
 
-### نصب به عنوان PWA
+## Deploy
 
-1. سایت را در مرورگر باز کنید
-2. در Chrome/Edge: روی آیکون نصب در نوار آدرس کلیک کنید
-3. در Safari iOS: روی **اشتراک‌گذاری → افزودن به صفحه اصلی** بزنید
+Put the `Dikte_App` folder on any static host. For Netlify, set the base directory to `Dikte_App`; the included `netlify.toml` needs no build command.
 
-## 🤝 Contributing | مشارکت
+## Install it as an app
 
-برای مشارکت در این پروژه، لطفاً [CONTRIBUTING.md](CONTRIBUTING.md) را مطالعه کنید.
+- **Chrome or Edge:** click the install icon in the address bar.
+- **Safari on iPhone or iPad:** tap **Share**, then **Add to Home Screen**.
 
-### نام‌گذاری branch‌ها
-- `main` — شاخه اصلی
-- `feature/*` — ویژگی‌های جدید
-- `fix/*` — رفع اشکالات
-- `docs/*` — مستندات
+## Tech stack
 
-### سبک commit‌ها
-```
-docs: افزودن مستندات
-feat: ویژگی جدید
-ui: تغییرات رابط کاربری
-fix: رفع اشکال
-refactor: بازسازی کد
-```
+| Part | Used for |
+|---|---|
+| HTML, CSS, JavaScript (ES modules) | The whole app, with no framework |
+| Vazirmatn, Mirza, Lalezar | Persian fonts, stored with the app (no CDN) |
+| Service worker | Offline use and installing |
+| localStorage | Saving your progress, only on your device |
+| Web Speech API | Reading sentences aloud |
 
-## 📄 License | مجوز
+The design rules (colors, fonts, motion and a "never do" list) are in [`Dikte_App/DESIGN.md`](Dikte_App/DESIGN.md). The file layout is in [`Dikte_App/README.md`](Dikte_App/README.md).
 
-This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
+## Contributing
 
----
+See [CONTRIBUTING.md](CONTRIBUTING.md). Work on a branch such as `feature/...` or `fix/...` and open a pull request.
 
+## License
+
+MIT. See [LICENSE](LICENSE).

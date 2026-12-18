@@ -1,21 +1,22 @@
-# دیکته (Dikte) — پوشه اپلیکیشن
+# Dikte app folder
 
-راهنمای کامل در [README اصلی](../README.md) است. طراحی در [DESIGN.md](DESIGN.md).
+The full guide is in the [main README](../README.md). The design rules are in [DESIGN.md](DESIGN.md).
 
-## ساختار
+## Files
 
-| فایل | کار |
+| File | What it does |
 |---|---|
-| `index.html` | همه صفحه‌ها: امروز، دیکته، حروف من، متن خودم، کارنامه |
-| `assets/js/check.js` | موتور تصحیح: مقایسه کلمه‌به‌کلمه، حروف هم‌صدا، نیم‌فاصله، نمره از ۲۰ |
-| `assets/js/lessons.js` | درس‌های آماده در سه سطح |
-| `assets/js/store.js` | ذخیره روی دستگاه: کارنامه، زنجیره، جعبه مرور، متن‌های من |
-| `assets/js/speech.js` | خواندن جمله با صدای فارسی دستگاه |
-| `assets/js/app.js` | صفحه‌ها و جریان تمرین |
-| `sw.js` | کار بدون اینترنت. با هر تغییر فایل‌ها `VERSION` را بالا ببرید |
-| `tests/check.test.mjs` | تست‌های موتور تصحیح (`npm test`) |
+| `index.html` | All screens: Today, Dictation, My letters, Write, Progress report |
+| `assets/js/check.js` | Checking engine: word-by-word comparison, sound-alike letters, half-space, grade out of 20 |
+| `assets/js/lessons.js` | The ready lessons, in three levels |
+| `assets/js/store.js` | Saving on the device: report, streak, review box, your own texts |
+| `assets/js/speech.js` | Reading sentences aloud with the device's Persian voice |
+| `assets/js/app.js` | Screens and the practice flow |
+| `assets/css/app.css` | All styles |
+| `sw.js` | Offline support. Raise `VERSION` whenever the files change |
+| `tests/check.test.mjs` | Tests for the checking engine (`npm test`) |
 
-## اجرا
+## Run
 
 ```bash
 npx serve .
