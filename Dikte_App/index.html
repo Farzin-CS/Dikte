@@ -1,431 +1,180 @@
 <!DOCTYPE html>
-<html dir="rtl" lang="fa">
+<html lang="fa" dir="rtl">
 <head>
-    <meta charset="utf-8"/>
-    <meta content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover" name="viewport"/>
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="دیکته">
-    <meta name="description" content="اپلیکیشن حرفه‌ای دیکته برای بهبود مهارت‌های نوشتاری">
-    <meta name="keywords" content="دیکته, فارسی, آموزش, نوشتن">
-    <meta name="author" content="Dikte App Team">
-    
-    <title>دیکته — نسخه حرفه‌ای</title>
-    
-    <!-- PWA Manifest -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#007bff">
-    
-    <!-- Icons -->
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
-    
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Custom Styles -->
-    <link rel="stylesheet" href="assets/css/styles.css">
-    
-    <!-- Service Worker -->
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
-                    .then(registration => console.log('SW registered'))
-                    .catch(error => console.log('SW registration failed'));
-            });
-        }
-    </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دیکته</title>
+<meta name="description" content="تمرین دیکته فارسی: گوش کن، بنویس و مثل معلم با خودکار قرمز تصحیح شو.">
+<meta name="theme-color" content="#1b2a8a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="دیکته">
+<link rel="preload" href="assets/fonts/vazirmatn-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/app.css">
+<script type="module" src="assets/js/app.js"></script>
 </head>
+<body>
+<header class="top">
+ <div class="row">
+  <a class="logo disp" href="#home" aria-label="دیکته، صفحه امروز">
+   <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="4" width="26" height="32" rx="5" fill="#fff"/><path d="M10 13h16M10 19h16M10 25h10" stroke="#9fb0ff" stroke-width="2.2" stroke-linecap="round"/><path d="M33 9l-9 16-2 6 5-4 9-16z" fill="#ff6168"/></svg>
+   دیکته
+  </a>
+  <span class="chip" id="streakChip"></span>
+  <nav class="tabs" aria-label="بخش‌ها">
+   <a href="#home" data-r="home">امروز</a>
+   <a href="#practice" data-r="practice">دیکته</a>
+   <a href="#letters" data-r="letters">حروف من</a>
+   <a href="#write" data-r="write">متن خودم</a>
+   <a href="#history" data-r="history">کارنامه</a>
+  </nav>
+  <button class="iconbtn" id="setBtn" aria-label="تنظیمات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+ </div>
+</header>
 
-<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-    <!-- Loading Screen -->
-    <div id="loading-screen" class="fixed inset-0 bg-white dark:bg-gray-900 flex items-center justify-center z-50">
-        <div class="text-center">
-            <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p class="text-gray-600 dark:text-gray-400 font-vazir">در حال بارگذاری...</p>
-        </div>
+<main>
+ <!-- TODAY -->
+ <section class="view" id="v-home" aria-labelledby="hTitle">
+  <div class="home">
+   <div class="paper hero"><div class="in">
+    <h1 class="disp" id="hTitle"></h1>
+    <p class="meta" id="hMeta"></p>
+    <div class="lines hand" id="hLines" aria-hidden="true"></div>
+    <div class="actions" style="margin-top:22px">
+     <button class="big" id="startBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>شروع دیکته</button>
+     <button class="ghost" id="peekBtn" aria-pressed="false">یک نگاه به متن</button>
     </div>
-
-    <!-- Main App Container -->
-    <div id="app" class="min-h-screen flex flex-col">
-        <!-- Header -->
-        <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-between items-center h-16">
-                    <div class="flex items-center">
-                        <div class="flex-shrink-0">
-                            <h1 class="text-xl font-bold text-gray-900 dark:text-white font-vazir">دیکته</h1>
-                        </div>
-                    </div>
-                    
-                    <div class="flex items-center space-x-4 space-x-reverse">
-                        <!-- Theme Toggle -->
-                        <button id="theme-toggle" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
-                            <svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-                            </svg>
-                        </button>
-                        
-                        <!-- Settings -->
-                        <button id="settings-btn" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
-                            <svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <!-- Main Content -->
-        <main class="flex-1">
-            <!-- Desktop Navigation -->
-            <nav class="hidden lg:block bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="flex space-x-8 space-x-reverse">
-                        <button class="nav-tab active" data-tab="dashboard">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v6H8V5z"></path>
-                            </svg>
-                            <span>داشبورد</span>
-                        </button>
-                        <button class="nav-tab" data-tab="new-dikte">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                            </svg>
-                            <span>دیکته جدید</span>
-                        </button>
-                        <button class="nav-tab" data-tab="history">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            <span>تاریخچه</span>
-                        </button>
-                        <button class="nav-tab" data-tab="practice">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            <span>تمرین</span>
-                        </button>
-                    </div>
-                </div>
-            </nav>
-
-            <!-- Content Areas -->
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                <!-- Dashboard Tab -->
-                <div id="dashboard-content" class="tab-content active">
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        <!-- Stats Cards -->
-                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-                            <div class="flex items-center">
-                                <div class="p-3 rounded-full bg-blue-100 dark:bg-blue-900">
-                                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                    </svg>
-                                </div>
-                                <div class="mr-4">
-                                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">کل دیکته‌ها</p>
-                                    <p class="text-2xl font-bold text-gray-900 dark:text-white" id="total-diktas">0</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-                            <div class="flex items-center">
-                                <div class="p-3 rounded-full bg-green-100 dark:bg-green-900">
-                                    <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                                    </svg>
-                                </div>
-                                <div class="mr-4">
-                                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">درصد موفقیت</p>
-                                    <p class="text-2xl font-bold text-gray-900 dark:text-white" id="success-rate">0%</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-                            <div class="flex items-center">
-                                <div class="p-3 rounded-full bg-purple-100 dark:bg-purple-900">
-                                    <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                    </svg>
-                                </div>
-                                <div class="mr-4">
-                                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">زمان مطالعه</p>
-                                    <p class="text-2xl font-bold text-gray-900 dark:text-white" id="study-time">0 دقیقه</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Recent Activity -->
-                    <div class="mt-8">
-                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 font-vazir">فعالیت‌های اخیر</h2>
-                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm">
-                            <div id="recent-activities" class="divide-y divide-gray-200 dark:divide-gray-700">
-                                <!-- Activities will be loaded here -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- New Dikte Tab -->
-                <div id="new-dikte-content" class="tab-content">
-                    <div class="max-w-2xl mx-auto">
-                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 font-vazir">ایجاد دیکته جدید</h2>
-                        
-                        <form id="new-dikte-form" class="space-y-6">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 font-vazir">عنوان دیکته</label>
-                                <input type="text" id="dikte-title" class="form-input" placeholder="عنوان دیکته را وارد کنید" required>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 font-vazir">متن دیکته</label>
-                                <textarea id="dikte-text" class="form-textarea" rows="6" placeholder="متن دیکته را وارد کنید" required></textarea>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 font-vazir">سطح دشواری</label>
-                                <select id="difficulty-level" class="form-select">
-                                    <option value="easy">آسان</option>
-                                    <option value="medium" selected>متوسط</option>
-                                    <option value="hard">دشوار</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 font-vazir">دسته‌بندی</label>
-                                <select id="category" class="form-select">
-                                    <option value="general">عمومی</option>
-                                    <option value="literature">ادبیات</option>
-                                    <option value="science">علوم</option>
-                                    <option value="history">تاریخ</option>
-                                </select>
-                            </div>
-
-                            <div class="flex justify-end space-x-4 space-x-reverse">
-                                <button type="button" id="cancel-dikte" class="btn-secondary">انصراف</button>
-                                <button type="submit" class="btn-primary">ایجاد دیکته</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- History Tab -->
-                <div id="history-content" class="tab-content">
-                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 font-vazir">تاریخچه دیکته‌ها</h2>
-                    
-                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm">
-                        <div class="p-6">
-                            <div class="flex justify-between items-center mb-4">
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white font-vazir">دیکته‌های انجام شده</h3>
-                                <div class="flex space-x-2 space-x-reverse">
-                                    <select id="history-filter" class="form-select-sm">
-                                        <option value="all">همه</option>
-                                        <option value="today">امروز</option>
-                                        <option value="week">هفته</option>
-                                        <option value="month">ماه</option>
-                                    </select>
-                                </div>
-                            </div>
-                            
-                            <div id="history-list" class="space-y-4">
-                                <!-- History items will be loaded here -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Practice Tab -->
-                <div id="practice-content" class="tab-content">
-                    <div class="max-w-4xl mx-auto">
-                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 font-vazir">تمرین دیکته</h2>
-                        
-                        <div id="practice-area" class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-                            <div id="practice-setup" class="text-center">
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 font-vazir">انتخاب دیکته برای تمرین</h3>
-                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6" id="practice-diktas">
-                                    <!-- Practice dikte options will be loaded here -->
-                                </div>
-                                <button id="start-practice" class="btn-primary" disabled>شروع تمرین</button>
-                            </div>
-
-                            <div id="practice-session" class="hidden">
-                                <div class="mb-6">
-                                    <div class="flex justify-between items-center mb-4">
-                                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white font-vazir" id="practice-title">عنوان دیکته</h3>
-                                        <div class="flex items-center space-x-4 space-x-reverse">
-                                            <span class="text-sm text-gray-600 dark:text-gray-400" id="practice-progress">0/0</span>
-                                            <button id="play-audio" class="btn-secondary">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
-                                                </svg>
-                                                پخش صدا
-                                            </button>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-4">
-                                        <p class="text-gray-900 dark:text-white font-vazir" id="practice-text">متن دیکته اینجا نمایش داده می‌شود...</p>
-                                    </div>
-                                    
-                                    <div class="mb-4">
-                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 font-vazir">پاسخ شما:</label>
-                                        <textarea id="practice-answer" class="form-textarea" rows="4" placeholder="پاسخ خود را اینجا بنویسید..."></textarea>
-                                    </div>
-                                    
-                                    <div class="flex justify-between items-center">
-                                        <button id="check-answer" class="btn-primary">بررسی پاسخ</button>
-                                        <button id="next-word" class="btn-secondary hidden">کلمه بعدی</button>
-                                    </div>
-                                </div>
-                                
-                                <div id="practice-result" class="hidden">
-                                    <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 mb-4">
-                                        <div class="flex">
-                                            <svg class="w-5 h-5 text-green-400 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                                            </svg>
-                                            <div class="mr-3">
-                                                <h3 class="text-sm font-medium text-green-800 dark:text-green-200">عالی!</h3>
-                                                <div class="mt-2 text-sm text-green-700 dark:text-green-300">
-                                                    <p>پاسخ شما صحیح است.</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
-
-        <!-- Mobile Navigation -->
-        <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 z-40">
-            <div class="flex justify-around">
-                <button class="mobile-nav-tab active" data-tab="dashboard">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v6H8V5z"></path>
-                    </svg>
-                    <span class="text-xs">داشبورد</span>
-                </button>
-                <button class="mobile-nav-tab" data-tab="new-dikte">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                    </svg>
-                    <span class="text-xs">جدید</span>
-                </button>
-                <button class="mobile-nav-tab" data-tab="history">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <span class="text-xs">تاریخچه</span>
-                </button>
-                <button class="mobile-nav-tab" data-tab="practice">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <span class="text-xs">تمرین</span>
-                </button>
-            </div>
-        </nav>
+    <div class="pick" id="pick"></div>
+   </div></div>
+   <div class="side">
+    <div class="card">
+     <h2>این هفته</h2>
+     <p class="sub" id="goal"></p>
+     <div class="week" id="week"></div>
+     <div class="wstats" id="weekStats"></div>
     </div>
-
-    <!-- Settings Modal -->
-    <div id="settings-modal" class="modal hidden">
-        <div class="modal-overlay"></div>
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title">تنظیمات</h3>
-                <button class="modal-close" id="close-settings">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="space-y-6">
-                    <div>
-                        <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 font-vazir">تنظیمات عمومی</h4>
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300 font-vazir">حالت تاریک</span>
-                                <label class="switch">
-                                    <input type="checkbox" id="dark-mode-toggle">
-                                    <span class="slider"></span>
-                                </label>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300 font-vazir">اعلان‌ها</span>
-                                <label class="switch">
-                                    <input type="checkbox" id="notifications-toggle">
-                                    <span class="slider"></span>
-                                </label>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300 font-vazir">صدا</span>
-                                <label class="switch">
-                                    <input type="checkbox" id="sound-toggle">
-                                    <span class="slider"></span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div>
-                        <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 font-vazir">تنظیمات تمرین</h4>
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 font-vazir">سرعت پخش صدا</label>
-                                <select id="audio-speed" class="form-select">
-                                    <option value="0.5">کند (0.5x)</option>
-                                    <option value="0.75">آرام (0.75x)</option>
-                                    <option value="1" selected>عادی (1x)</option>
-                                    <option value="1.25">سریع (1.25x)</option>
-                                    <option value="1.5">خیلی سریع (1.5x)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 font-vazir">تعداد تکرار</label>
-                                <select id="repeat-count" class="form-select">
-                                    <option value="1">1 بار</option>
-                                    <option value="2" selected>2 بار</option>
-                                    <option value="3">3 بار</option>
-                                    <option value="5">5 بار</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn-secondary" id="cancel-settings">انصراف</button>
-                <button class="btn-primary" id="save-settings">ذخیره</button>
-            </div>
-        </div>
+    <div class="card">
+     <h2>حروف هم‌صدا</h2>
+     <p class="sub">هرچه قرمزتر، بیشتر اشتباه شده.</p>
+     <div class="fam" id="famMini"></div>
     </div>
+    <div class="card">
+     <h2>جعبه مرور</h2>
+     <p class="sub" id="boxSub"></p>
+     <div class="box" id="box" aria-hidden="true"></div>
+     <button class="ghost" data-act="review" id="reviewMini">مرور کلمه‌ها</button>
+    </div>
+   </div>
+  </div>
+ </section>
 
-    <!-- Toast Container -->
-    <div id="toast-container" class="fixed bottom-4 left-4 z-50"></div>
+ <!-- PRACTICE -->
+ <section class="view" id="v-practice" aria-labelledby="pTitle">
+  <div class="ptop">
+   <h2 class="disp" id="pTitle"></h2>
+   <div class="dots" id="dots" aria-hidden="true"></div>
+  </div>
+  <div class="paper"><div class="in" id="pBody"></div></div>
+ </section>
 
-    <!-- Scripts -->
-    <script src="assets/js/storage-manager.js"></script>
-    <script src="assets/js/ui-manager.js"></script>
-    <script src="assets/js/dikte-manager.js"></script>
-    <script src="assets/js/practice-manager.js"></script>
-    <script src="assets/js/audio-manager.js"></script>
-    <script src="assets/js/app.js"></script>
+ <!-- LETTERS -->
+ <section class="view" id="v-letters" aria-labelledby="lTitle">
+  <div class="grid2">
+   <div class="card">
+    <h2 class="disp" id="lTitle" style="font-size:32px;color:var(--pen);margin-bottom:6px"></h2>
+    <p class="sub">حروفی که یک صدا دارند ولی شکلشان فرق دارد. هر بار جابه‌جا بنویسی، اینجا ثبت می‌شود.</p>
+    <div id="famList"></div>
+   </div>
+   <div class="side">
+    <div class="card">
+     <h2>کلمه‌های مرور امروز</h2>
+     <p class="sub">حرف قرمز همان جایی است که اشتباه کرده بودی.</p>
+     <div class="words" id="reviewWords"></div>
+     <div class="actions"><button class="big" data-act="review" id="reviewBtn">مرور این کلمه‌ها</button></div>
+    </div>
+    <div class="card">
+     <h2>نیم‌فاصله</h2>
+     <p class="sub">«می‌روم» یک کلمه است، نه «می روم». اگر به‌جای نیم‌فاصله فاصله بزنی، نیم نمره کم می‌شود.</p>
+     <div class="words"><span>می‌روم</span><span>کتاب‌ها</span><span>قصه‌ها</span><span>نامه‌ات</span></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- MY TEXT -->
+ <section class="view" id="v-write" aria-labelledby="wTitle">
+  <div class="grid2">
+   <div class="paper"><div class="in">
+    <h2 class="disp" id="wTitle" style="font-size:32px;color:var(--pen)">دیکته خودت را بساز</h2>
+    <p class="sub">متن را بنویس یا از کتاب بچسبان. دیکته جمله‌ها را جدا می‌کند و حروف سخت را نشان می‌دهد.</p>
+    <label class="sr" for="tName">نام متن</label>
+    <input class="field" id="tName" placeholder="نام متن، مثلاً «درس ۵ فارسی»" maxlength="60" autocomplete="off">
+    <label class="sr" for="tText">متن دیکته</label>
+    <textarea class="editor" id="tText" placeholder="متن دیکته را اینجا بنویس…" spellcheck="false"></textarea>
+   </div></div>
+   <div class="side">
+    <div class="card">
+     <h2>پیش‌نمایش</h2>
+     <p class="sub" id="tStats"></p>
+     <div class="hl" id="tPrev"></div>
+     <div class="actions">
+      <button class="big" id="tSave">ذخیره و تمرین</button>
+      <button class="ghost" id="tSaveOnly">فقط ذخیره</button>
+     </div>
+    </div>
+    <div class="card">
+     <h2>متن‌های من</h2>
+     <p class="sub">متن‌هایی که ساخته‌ای. در صفحه «امروز» هم کنار درس‌ها می‌آیند.</p>
+     <div class="list" id="myTexts"></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- HISTORY -->
+ <section class="view" id="v-history" aria-labelledby="hiTitle">
+  <h2 class="sr" id="hiTitle">کارنامه</h2>
+  <div class="stats" id="stats"></div>
+  <div class="grid2" style="margin-bottom:22px">
+   <div class="card"><h2>پیشرفت نمره</h2><p class="sub">نمره ۲۰ دیکته آخر. هرچه خط بالاتر برود، بهتر شده‌ای.</p><div class="chart" id="chart"></div></div>
+   <div class="card"><h2>روزهای تمرین</h2><p class="sub">پنج هفته اخیر. هر خانه آبی یعنی آن روز دیکته نوشته‌ای.</p><div class="cal" id="calendar"></div></div>
+  </div>
+  <h2 class="disp" style="font-size:26px;color:var(--pen);margin:0 0 12px">دیکته‌های من</h2>
+  <div class="list" id="hist"></div>
+ </section>
+</main>
+
+<nav class="bnav" aria-label="بخش‌ها">
+ <a href="#home" data-r="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>امروز</a>
+ <a href="#practice" data-r="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4zM16 9a4 4 0 010 6"/></svg>دیکته</a>
+ <a href="#letters" data-r="letters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V5h6v14M14 19V9h6v10"/></svg>حروف</a>
+ <a href="#write" data-r="write"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>متن من</a>
+ <a href="#history" data-r="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>کارنامه</a>
+</nav>
+
+<dialog id="settings" aria-labelledby="setTitle">
+ <form method="dialog" class="sheet">
+  <h2 id="setTitle">تنظیمات</h2>
+  <div class="set"><b>ظاهر</b>
+   <div class="seg" role="group" aria-label="ظاهر" id="themeSeg">
+    <button type="button" data-theme="auto">خودکار</button><button type="button" data-theme="light">روشن</button><button type="button" data-theme="dark">تیره</button>
+   </div>
+  </div>
+  <div class="set"><b>سرعت خواندن</b>
+   <div class="seg" role="group" aria-label="سرعت خواندن" id="rateSeg">
+    <button type="button" data-rate="0.7">آرام</button><button type="button" data-rate="1">عادی</button>
+   </div>
+  </div>
+  <div class="set"><b>صدا</b><p class="small muted" id="voiceInfo" style="margin:0"></p></div>
+  <div class="set" id="installRow" hidden><b>نصب</b><button type="button" class="ghost" id="installBtn">نصب دیکته روی این دستگاه</button></div>
+  <div class="set"><b>داده‌ها</b><p class="small muted" style="margin:0 0 8px">همه چیز فقط روی همین دستگاه ذخیره می‌شود.</p><button type="button" class="ghost danger sm" id="resetBtn">پاک کردن کارنامه و آمار</button></div>
+  <div class="actions"><button class="big" value="close">بستن</button></div>
+ </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:20px">برای استفاده از دیکته، جاوااسکریپت مرورگر را روشن کن.</p></noscript>
 </body>
 </html>
