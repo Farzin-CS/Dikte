@@ -1,7 +1,6 @@
 // Small pieces every screen uses: Persian digits, Latin words inside Persian text,
 // coloured nouns, the grade stamp, the red-pen correction and the special-letter keys.
-import type { ReactNode } from 'react'
-import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass'
+import type { ComponentProps, ReactNode } from 'react'
 import { say } from '../lib/speech.js'
 import { S, app } from './state'
 
@@ -11,6 +10,27 @@ export const faDate = (iso: string) => { try { return new Date(iso + 'T12:00:00'
 export const ART_COLOR: Record<string, string> = { der: 'g-der', die: 'g-die', das: 'g-das' }
 export const headFor = (g: number) => (g >= 19 ? 'آفرین! تقریباً بی‌غلط' : g >= 16 ? 'خیلی خوب بود' : g >= 12 ? 'خوب بود، کمی تمرین بیشتر' : 'تمرین بیشتر، نمره بهتر')
 export const speak = (text: string, lang: string = app.lang) => say(text, lang, S.settings.rate)
+
+/**
+ * A button inside page content. It keeps the glass buttons' shape, sizes and colours in plain CSS
+ * (a light rim and a soft shadow) and draws no WebGL: glass drawn inside scrolling cards could show
+ * pieces of other glass on some Android phones. Fixed glass (header, dock, dialogs) stays real glass.
+ */
+type BtnSize = 'sm' | 'md' | 'lg' | 'xl'
+const BTN_SIZE: Record<BtnSize, string> = {
+  sm: 'h-8 gap-1.5 px-4 text-[13px] [&_svg]:size-3.5',
+  md: 'h-10 gap-2 px-5 text-sm [&_svg]:size-4',
+  lg: 'h-12 gap-2 px-6 text-[15px] [&_svg]:size-[18px]',
+  xl: 'h-16 gap-2.5 px-8 text-lg [&_svg]:size-5',
+}
+export const Btn = ({ size = 'md', icon, iconPosition = 'end', className = '', children, type = 'button', ...rest }:
+  { size?: BtnSize; icon?: ReactNode; iconPosition?: 'start' | 'end' } & ComponentProps<'button'>) => (
+  <button type={type} className={`btn inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap select-none [&_svg]:shrink-0 ${BTN_SIZE[size]} ${className}`} {...rest}>
+    {icon && iconPosition === 'start' && icon}
+    {children}
+    {icon && iconPosition === 'end' && icon}
+  </button>
+)
 
 /** A Latin word or sentence inside Persian text. */
 export const Lat = ({ children, lang = app.lang }: { children: ReactNode; lang?: string }) => <bdi className="lat" lang={lang}>{children}</bdi>
@@ -43,7 +63,7 @@ export const Icon = {
 
 /** Listen to a word or sentence. */
 export const SayButton = ({ text, lang, label = 'گوش کن' }: { text: string; lang?: string; label?: string }) => (
-  <GlassButton material="tinted" size="md" className="bg-page text-pen w-10 !px-0" aria-label={label} icon={Icon.sound} onClick={() => speak(text, lang)} />
+  <Btn size="md" className="bg-page text-pen w-10 !px-0" aria-label={label} icon={Icon.sound} onClick={() => speak(text, lang)} />
 )
 
 export const Dots = ({ n, i, res, done }: { n: number; i: number; res: any[]; done?: boolean }) => (
@@ -102,12 +122,12 @@ export function KeyBar({ target }: { target: () => HTMLInputElement | HTMLTextAr
     el.focus({ preventScroll: true })
   }
   const key = (k: string) => (
-    <GlassButtonGroupItem key={k} lang="de" aria-label={'نوشتن ' + k} onPointerDown={(e: any) => e.preventDefault()} onClick={() => type(k)}>{k}</GlassButtonGroupItem>
+    <button type="button" key={k} lang="de" aria-label={'نوشتن ' + k} onPointerDown={(e) => e.preventDefault()} onClick={() => type(k)}>{k}</button>
   )
   return (
     <div dir="ltr" className="mt-3 flex flex-wrap gap-3" role="group" aria-label="حروف ویژه آلمانی">
-      <GlassButtonGroup className="bg-page text-ink">{['ä', 'ö', 'ü'].map(key)}<GlassButtonGroupSeparator />{key('ß')}</GlassButtonGroup>
-      <GlassButtonGroup className="bg-page text-ink">{['Ä', 'Ö', 'Ü'].map(key)}</GlassButtonGroup>
+      <div className="keys btn bg-page text-ink">{['ä', 'ö', 'ü'].map(key)}<i aria-hidden="true" />{key('ß')}</div>
+      <div className="keys btn bg-page text-ink">{['Ä', 'Ö', 'Ü'].map(key)}</div>
     </div>
   )
 }

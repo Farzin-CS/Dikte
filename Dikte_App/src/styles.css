@@ -251,13 +251,39 @@ button.wchip:active{transform:scale(.96)}
 .hdetail{background:var(--paper);border-radius:18px;padding:16px 20px;margin-top:-6px;animation:fade .4s var(--ease) both}
 .hdetail .fix{font-size:24px}
 .hdetail .w .c{font-size:18px}
+
+/* Buttons inside page content: the glass shape in plain CSS (a light rim, a soft shadow), no WebGL.
+   Real glass stays only on fixed parts: header, bottom bar, dialogs, menus, toasts. */
+.btn{position:relative;outline:none;border:0;
+box-shadow:inset 0 1px 0 rgb(255 255 255/.45),inset 0 0 0 1px rgb(0 0 0/.06),0 1px 2px rgb(0 0 0/.08),0 8px 20px -10px var(--shadow);
+transition:transform .35s var(--spring),box-shadow .2s var(--ease),filter .2s var(--ease)}
+.btn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+background:linear-gradient(to bottom,rgb(255 255 255/.22),rgb(255 255 255/0) 55%)}
+@media(hover:hover){.btn:not(:disabled):hover{filter:brightness(1.05);transform:scale(1.03)}}
+.btn:not(:disabled):active{transform:scale(.96);transition-duration:.12s}
+.btn:focus-visible{box-shadow:0 0 0 2px var(--paper),0 0 0 4px #3291ff}
+.btn:disabled{cursor:not-allowed;opacity:.4}
+/* the German letter keys: one pill, keys side by side */
+.keys{display:inline-flex;align-items:center;height:40px;padding:0 4px;border-radius:999px;font-weight:600}
+.keys button{min-width:36px;height:32px;border-radius:999px;font-size:16px;cursor:pointer;transition:background .15s var(--ease),transform .25s var(--spring)}
+.keys button:hover{background:var(--line)}
+.keys button:active{transform:scale(.9)}
+.keys button:focus-visible{outline:2px solid #3291ff;outline-offset:-2px}
+.keys i{width:1px;height:18px;background:var(--line);margin:0 4px}
+/* the bottom bar: a solid frosted pill, so page text never shows through its icons */
+.dock{background:color-mix(in srgb,var(--paper) 94%,transparent)!important;
+-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);
+box-shadow:inset 0 0 0 1px var(--line),0 10px 30px -10px var(--shadow)}
+.dockfade{position:fixed;inset-inline:0;bottom:0;height:96px;z-index:19;pointer-events:none;
+background:linear-gradient(to top,var(--bg) 35%,color-mix(in srgb,var(--bg) 0%,transparent))}
 }
 
 /* Reduced motion: our own motion stops. The glass components freeze themselves. */
 @media (prefers-reduced-motion:reduce){
 .screen,.rise,.tip,.wchip,.w,.stamp,.medal,.slot,.aafter,.hdetail,.famrow .bar span,.box span,.chart .ln,.wave.on i{animation:none!important}
 .w,.tip,.wchip{opacity:1}
-.face,.week i,.meter span,.lines p,.hrow,button.wchip,.dots i{transition:none!important}
+.face,.week i,.meter span,.lines p,.hrow,button.wchip,.dots i,.btn,.keys button{transition:none!important}
+.btn:not(:disabled):hover,.btn:not(:disabled):active,.keys button:active{transform:none}
 .chart .ln{stroke-dasharray:none}
 .stamp{transform:rotate(-12deg)}
 }

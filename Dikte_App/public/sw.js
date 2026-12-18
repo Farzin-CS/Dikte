@@ -2,7 +2,7 @@
 // Pages: network first, so a new version shows as soon as it is online.
 // Everything else (hashed build files, fonts, icons): cache first.
 // Bump VERSION when a file below changes.
-const VERSION = 'dikte-v4.0.0';
+const VERSION = 'dikte-v4.0.1';
 const FILES = [
   '/',
   '/index.html',

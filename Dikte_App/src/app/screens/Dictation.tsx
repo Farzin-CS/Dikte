@@ -1,6 +1,6 @@
 // Dictation: pick a lesson, listen, write, see the red-pen correction, get a grade.
 import { useEffect, useRef, useState } from 'react'
-import { GlassButton, GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass'
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import * as st from '../../lib/store.js'
@@ -8,7 +8,7 @@ import { check, grade } from '../../lib/check.js'
 import { LANGS, LEVELS, LESSONS, wordsOf } from '../../lib/lessons.js'
 import { say, stop } from '../../lib/speech.js'
 import { S, app, emit, go, allSources, source, pickId, setPick, markPractice, type Source } from '../state'
-import { Dots, FixBox, Icon, KeyBar, Medal, Stamp, Tips, WordChips, fa, headFor } from '../ui'
+import { Dots, FixBox, Icon, KeyBar, Medal, Stamp, Tips, WordChips, fa, headFor, Btn } from '../ui'
 
 export function startSession(src: Source | { t: string; id: string; s: string[]; w?: any[] }, kind: 'dict' | 'review' = 'dict') {
   stop()
@@ -56,9 +56,9 @@ function Setup() {
           {L.s.map((s, i) => <p key={i}>{s}</p>)}
         </div>
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startSession(L)}>شروع دیکته</GlassButton>
-          <GlassButton material="tinted" size="lg" className="bg-page text-ink" icon={Icon.eye} aria-pressed={peek} onClick={() => setPeek(!peek)}>{peek ? 'پنهان کن' : 'متن را ببین'}</GlassButton>
-          <GlassButton material="tinted" size="lg" className="bg-page text-ink" icon={Icon.plus} onClick={() => go('write')}>ساختن متن خودم</GlassButton>
+          <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startSession(L)}>شروع دیکته</Btn>
+          <Btn size="lg" className="bg-page text-ink" icon={Icon.eye} aria-pressed={peek} onClick={() => setPeek(!peek)}>{peek ? 'پنهان کن' : 'متن را ببین'}</Btn>
+          <Btn size="lg" className="bg-page text-ink" icon={Icon.plus} onClick={() => go('write')}>ساختن متن خودم</Btn>
         </div>
       </div>
     </section>
@@ -81,9 +81,9 @@ function Result({ P }: { P: any }) {
       <Medal m={P.milestone} />
       {wrong.length > 0 && <div className="words lat mb-5 justify-center" dir="ltr">{wrong.map((w) => <span key={w}>{w}</span>)}</div>}
       <div className="flex flex-wrap justify-center gap-3">
-        <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startSession(P.kind === 'review' ? { t: P.title, id: 'review', s: P.s } : source(P.id), P.kind)}>دوباره همین</GlassButton>
-        {isLesson && <GlassButton material="tinted" size="lg" className="bg-page text-ink" icon={Icon.cards} onClick={() => { app.cLesson = P.id; app.C = null; app.cMode = 'mean'; go('cards') }}>کارت‌های همین درس</GlassButton>}
-        <GlassButton material="tinted" size="lg" className="bg-page text-ink" icon={Icon.home} onClick={() => go('home')}>امروز</GlassButton>
+        <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startSession(P.kind === 'review' ? { t: P.title, id: 'review', s: P.s } : source(P.id), P.kind)}>دوباره همین</Btn>
+        {isLesson && <Btn size="lg" className="bg-page text-ink" icon={Icon.cards} onClick={() => { app.cLesson = P.id; app.C = null; app.cMode = 'mean'; go('cards') }}>کارت‌های همین درس</Btn>}
+        <Btn size="lg" className="bg-page text-ink" icon={Icon.home} onClick={() => go('home')}>امروز</Btn>
       </div>
     </div>
   )
@@ -133,7 +133,7 @@ function Session({ P }: { P: any }) {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <GlassButton material="tinted" size="xl" className="bg-pen text-on-pen w-16 !px-0" aria-label={'پخش ' + unit} icon={Icon.play} onClick={play} />
+        <Btn size="xl" className="bg-pen text-on-pen w-16 !px-0" aria-label={'پخش ' + unit} icon={Icon.play} onClick={play} />
         <div className={'wave' + (playing ? ' on' : '')} aria-hidden="true">{Array.from({ length: 12 }, (_, k) => <i key={k} />)}</div>
         <GlassTabs size="sm" aria-label="سرعت خواندن" value={S.settings.rate >= 0.85 ? '1' : '0.7'}
           options={[{ value: '0.7', label: 'آرام' }, { value: '1', label: 'عادی' }]}
@@ -143,7 +143,7 @@ function Session({ P }: { P: any }) {
       {P.noVoice && P.phase === 'listen' && (
         <div className="note">
           <b>این دستگاه صدای {(LANGS as any)[P.lang].name} ندارد.</b> بهتر است یک نفر {unit} را بلند بخواند. اگر تنها هستی، {unit} را چند ثانیه نشان می‌دهیم.
-          <div className="mt-2"><GlassButton material="tinted" size="sm" className="bg-paper text-ink" onClick={showFlash}>نشان بده</GlassButton></div>
+          <div className="mt-2"><Btn size="sm" className="bg-paper text-ink" onClick={showFlash}>نشان بده</Btn></div>
           <span className="flash lat" dir="ltr" aria-live="polite" style={{ opacity: flash ? 1 : 0 }}>{flash}</span>
         </div>
       )}
@@ -156,7 +156,7 @@ function Session({ P }: { P: any }) {
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); doCheck() } }} />
           <KeyBar target={() => ans.current} />
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" icon={Icon.check} onClick={doCheck}>تصحیح کن</GlassButton>
+            <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.check} onClick={doCheck}>تصحیح کن</Btn>
             <span className="kbd">Enter برای تصحیح</span>
           </div>
         </>
@@ -166,8 +166,8 @@ function Session({ P }: { P: any }) {
           <Tips r={r} />
           {inWords.length > 0 && <><h3 className="h3">کلمه‌های این جمله</h3><WordChips list={inWords} lang={P.lang} /></>}
           <div ref={nextBtn} className="mt-5 flex flex-wrap gap-3">
-            <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" icon={Icon.arrow} iconPosition="end" onClick={next}>{P.i < P.s.length - 1 ? unit + ' بعد' : 'دیدن نمره'}</GlassButton>
-            <GlassButton material="tinted" size="lg" className="bg-page text-ink" icon={Icon.again} onClick={() => { P.phase = 'listen'; P.ans[P.i] = ''; emit() }}>دوباره بنویس</GlassButton>
+            <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.arrow} iconPosition="end" onClick={next}>{P.i < P.s.length - 1 ? unit + ' بعد' : 'دیدن نمره'}</Btn>
+            <Btn size="lg" className="bg-page text-ink" icon={Icon.again} onClick={() => { P.phase = 'listen'; P.ans[P.i] = ''; emit() }}>دوباره بنویس</Btn>
           </div>
         </>
       )}

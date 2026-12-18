@@ -1,6 +1,6 @@
 // Word cards: see a word and recall its meaning, or see the meaning and write the word.
 import { useEffect, useRef } from 'react'
-import { GlassButton, GlassTabs } from '@/components/liquid-glass'
+import { GlassTabs } from '@/components/liquid-glass'
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import * as st from '../../lib/store.js'
@@ -8,7 +8,7 @@ import { check, gradeOf } from '../../lib/check.js'
 import { LANGS, wordsOf } from '../../lib/lessons.js'
 import { stop } from '../../lib/speech.js'
 import { app, emit, go, lessonsOf, source, markPractice } from '../state'
-import { Dots, FixBox, Icon, KeyBar, Lat, Medal, Noun, SayButton, Stamp, Tips, WordChips, fa, headFor, shuffle, speak } from '../ui'
+import { Dots, FixBox, Icon, KeyBar, Lat, Medal, Noun, SayButton, Stamp, Tips, WordChips, fa, headFor, shuffle, speak, Btn } from '../ui'
 
 const pool = () => wordsOf(app.lang, app.cLesson || undefined)
 
@@ -80,8 +80,8 @@ function Setup() {
         <h3 className="h3">از کدام درس؟</h3>
         <div className="max-w-md"><GlassSelect label="درس" options={opts} value={app.cLesson || 'all'} onValueChange={(v: string | null) => { app.cLesson = !v || v === 'all' ? '' : v; emit() }} /></div>
         <div className="mt-6 flex flex-wrap gap-3">
-          <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startCards(false)}>{due ? 'شروع ' + fa(Math.min(12, due)) + ' کارت' : 'تمرین دوباره کارت‌ها'}</GlassButton>
-          {due > 0 && <GlassButton material="tinted" size="lg" className="bg-page text-ink" onClick={() => startCards(true)}>تمرین همه کارت‌ها</GlassButton>}
+          <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startCards(false)}>{due ? 'شروع ' + fa(Math.min(12, due)) + ' کارت' : 'تمرین دوباره کارت‌ها'}</Btn>
+          {due > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startCards(true)}>تمرین همه کارت‌ها</Btn>}
         </div>
       </div>
     </section>
@@ -100,9 +100,9 @@ function Result({ C }: { C: any }) {
       <Medal m={C.milestone} />
       {miss.length > 0 && <div className="mb-5 flex justify-center"><WordChips list={miss} lang={C.lang} /></div>}
       <div className="flex flex-wrap justify-center gap-3">
-        <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startCards(true)}>دوباره</GlassButton>
-        <GlassButton material="tinted" size="lg" className="bg-page text-ink" onClick={() => { app.C = null; emit() }}>درس دیگر</GlassButton>
-        <GlassButton material="tinted" size="lg" className="bg-page text-ink" icon={Icon.home} onClick={() => go('home')}>امروز</GlassButton>
+        <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startCards(true)}>دوباره</Btn>
+        <Btn size="lg" className="bg-page text-ink" onClick={() => { app.C = null; emit() }}>درس دیگر</Btn>
+        <Btn size="lg" className="bg-page text-ink" icon={Icon.home} onClick={() => go('home')}>امروز</Btn>
       </div>
     </div>
   )
@@ -137,10 +137,10 @@ function Mean({ C }: { C: any }) {
       <div className="mt-4 flex flex-wrap justify-center gap-3">
         {C.flipped ? (
           <>
-            <GlassButton material="tinted" size="lg" className="bg-redbg text-red" icon={Icon.x} onClick={() => answer(C, false)}>بلد نبودم</GlassButton>
-            <GlassButton material="tinted" size="lg" className="bg-ok text-on-pen" icon={Icon.check} onClick={() => answer(C, true)}>بلد بودم</GlassButton>
+            <Btn size="lg" className="bg-redbg text-red" icon={Icon.x} onClick={() => answer(C, false)}>بلد نبودم</Btn>
+            <Btn size="lg" className="bg-ok text-on-pen" icon={Icon.check} onClick={() => answer(C, true)}>بلد بودم</Btn>
           </>
-        ) : <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" icon={Icon.eye} onClick={flip}>دیدن معنی</GlassButton>}
+        ) : <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.eye} onClick={flip}>دیدن معنی</Btn>}
       </div>
       <p className="kbd mt-3 text-center">میانبر: فاصله برای برگرداندن، ۱ بلد نبودم، ۲ بلد بودم</p>
     </>
@@ -176,7 +176,7 @@ function Write({ C }: { C: any }) {
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); doCheck() } }} />
           <KeyBar target={() => inp.current} />
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" icon={Icon.check} onClick={doCheck}>تصحیح کن</GlassButton>{count}
+            <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.check} onClick={doCheck}>تصحیح کن</Btn>{count}
           </div>
         </>
       ) : (
@@ -186,7 +186,7 @@ function Write({ C }: { C: any }) {
           {w.p && <p className="cplural mt-3">جمع: <Lat lang="de">{w.p}</Lat></p>}
           <Example w={w} lang={C.lang} />
           <div ref={nextBox} className="mt-5 flex flex-wrap items-center gap-3">
-            <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" icon={Icon.arrow} iconPosition="end" onClick={() => answer(C, C.res[C.i].ok)}>{C.i < C.list.length - 1 ? 'کارت بعد' : 'دیدن نمره'}</GlassButton>{count}
+            <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.arrow} iconPosition="end" onClick={() => answer(C, C.res[C.i].ok)}>{C.i < C.list.length - 1 ? 'کارت بعد' : 'دیدن نمره'}</Btn>{count}
           </div>
         </>
       )}

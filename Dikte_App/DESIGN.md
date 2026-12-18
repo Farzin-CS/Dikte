@@ -39,20 +39,22 @@ Use the same colour for an article everywhere: cards, the article drill, word ch
 - German and English text gets `dir="ltr"` and its own `lang` (`de` or `en`). Inside a Persian sentence, wrap it in `<bdi>` so it doesn't scramble the order.
 - Numbers shown to the learner are Persian digits (`fa()` in `src/app/ui.tsx`).
 - Today is one notebook card with the next task and one big button, plus the streak card. Everything else lives on its own screen.
-- Navigation: a glass tab bar fixed at the bottom on every screen size. Below 520px it shows icons only.
+- Navigation: a glass tab bar fixed at the bottom on every screen size. Below 520px it shows icons only. The bar is a near-solid frosted pill (`.dock`) with a fade (`.dockfade`) above it, so page text never shows through its icons.
 - Radius: 24px cards, full pill buttons, 14px chips. Generous padding.
 
 ## Components
-- Every control is a Liquid Glass component from `src/components/liquid-glass`: `GlassButton`, `GlassTabs`, `GlassSelect`, `GlassButtonGroup`, `GlassDialog` and `createConfirm`, `GlassInput`, `GlassToaster`, and the `RangeSlider` and `Switch` controls.
-- Colour a button with a Tailwind `bg-*` class from the theme (`bg-pen text-on-pen`, `bg-page text-ink`, `bg-g` for an article colour). Customise only through props, `className` and `--glass-tint`.
+- Real WebGL glass is used where the control stays put or is small: the header (language tabs, settings), the bottom bar, dialogs and `createConfirm`, `GlassTabs`, `GlassSelect`, `GlassInput`, `GlassToaster`, and the `RangeSlider` and `Switch` controls.
+- Buttons inside page content (`Btn` in `src/app/ui.tsx`) and the German letter keys (`KeyBar`) are plain CSS in the glass shape: a light rim, a soft shadow, a small press. On some Android phones WebGL glass inside scrolling cards showed pieces of other glass (a ghost of the header inside a button), so content buttons draw no WebGL.
+- `src/app/gl-fix.ts` asks for a kept WebGL drawing buffer before the kit makes its shared canvas, so each glass reads what was just drawn for it. Import it first in `main.tsx`.
+- Colour a button (`Btn` or a glass one) with a Tailwind `bg-*` class from the theme (`bg-pen text-on-pen`, `bg-page text-ink`, `bg-g` for an article colour). Customise only through props, `className` and `--glass-tint`.
 - Cards, the notebook paper and the word card are plain CSS, not glass.
 
 ## Motion
 Smooth and alive, never in the way.
 - Page change: the new screen fades in with opacity only, 0.35s, `cubic-bezier(.2,.8,.2,1)`.
-- Buttons: the glass itself reacts to press and drag.
+- Buttons: glass reacts to press and drag; a content `Btn` grows a little on hover and shrinks on press, and holds still under reduced motion.
 - Correction: words appear one by one like a pen writing (0.07s apart, left to right for German and English); tips rise in after.
-- Word card: flips in 3D with a spring. The card is plain paper; its glass buttons sit outside it.
+- Word card: flips in 3D with a spring. The card is plain paper; its buttons sit outside it.
 - Article drill: the right article pops into its slot in its colour.
 - Grade: a red stamp drops in with a spring.
 - Progress chart: the line draws itself.

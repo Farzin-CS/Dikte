@@ -1,11 +1,10 @@
 // Progress: streak and grades, the grade chart, the practice calendar, mistake kinds, the review box and every session.
-import { GlassButton } from '@/components/liquid-glass'
 import * as st from '../../lib/store.js'
 import { CATS, check } from '../../lib/check.js'
 import { LANGS } from '../../lib/lessons.js'
 import { S, app, emit } from '../state'
 import { startReview } from './Dictation'
-import { FixBox, Icon, Lat, Noun, fa, faDate } from '../ui'
+import { FixBox, Icon, Lat, Noun, fa, faDate, Btn } from '../ui'
 
 const KIND: Record<string, string> = { dict: 'دیکته', review: 'نوشتن دوباره', cards: 'کارت', art: 'آرتیکل' }
 const LTAG: Record<string, string> = { de: 'آلمانی', en: 'انگلیسی', fa: 'فارسی (نسخه قبل)' }
@@ -101,7 +100,7 @@ export default function History() {
           <h2>جعبه مرور</h2>
           <div className="box" aria-hidden="true">{bx.map((n, i) => <div key={i}><span style={{ height: Math.max(6, n / bm * 70) + 'px' }} />خانه {fa(i + 1)}</div>)}</div>
           <p className="sub">{box.length ? (due ? fa(due) + ' کلمه امروز منتظر است.' : 'امروز کلمه‌ای برای نوشتن دوباره نیست.') + ' کلمه‌های غلط به خانه ۱ می‌روند و با هر درست‌نوشتن جلو می‌روند.' : 'هنوز خالی است. کلمه‌هایی که در دیکته غلط بنویسی اینجا می‌آیند تا دوباره بنویسی.'}</p>
-          {due > 0 && <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" icon={Icon.pen} onClick={startReview}>نوشتن دوباره {fa(Math.min(10, due))} کلمه</GlassButton>}
+          {due > 0 && <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.pen} onClick={startReview}>نوشتن دوباره {fa(Math.min(10, due))} کلمه</Btn>}
         </section>
         <section className="card">
           <h2>اشتباه‌های من در {LANGS[app.lang].name}</h2>

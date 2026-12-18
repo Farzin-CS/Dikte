@@ -1,7 +1,6 @@
 // My text: type or paste a text, see its sentences and hard letters, save it and practise it.
 import { useState } from 'react'
 import { Field } from '@ui-sdk/react/field'
-import { GlassButton } from '@/components/liquid-glass'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import * as st from '../../lib/store.js'
@@ -10,7 +9,7 @@ import { LANGS } from '../../lib/lessons.js'
 import { S, app, emit, pickId, setPick, source } from '../state'
 import { confirm } from '../confirm'
 import { startSession } from './Dictation'
-import { Icon, fa } from '../ui'
+import { Icon, fa, Btn } from '../ui'
 
 export default function Write() {
   const [name, setName] = useState('')
@@ -61,8 +60,8 @@ export default function Write() {
           <div className="hl" dir="ltr" lang={app.lang}>{ss.length ? preview : <p className="empty" dir="rtl">متنی نوشته نشده.</p>}</div>
           <p className="kbd mt-2">{fa(ss.length)} جمله · {fa(hard)} جای سخت (قرمز){app.lang === 'de' ? '، مثل ä ö ü ß و ie' : '، مثل حرف بی‌صدا و حرف دوتایی'}</p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" icon={Icon.play} disabled={!ss.length} onClick={() => save(true)}>ذخیره و تمرین</GlassButton>
-            <GlassButton material="tinted" size="lg" className="bg-page text-ink" disabled={!ss.length} onClick={() => save(false)}>فقط ذخیره</GlassButton>
+            <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} disabled={!ss.length} onClick={() => save(true)}>ذخیره و تمرین</Btn>
+            <Btn size="lg" className="bg-page text-ink" disabled={!ss.length} onClick={() => save(false)}>فقط ذخیره</Btn>
           </div>
         </div>
       </section>
@@ -73,8 +72,8 @@ export default function Write() {
             {mine.map((t: any) => (
               <div key={t.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-page p-3">
                 <div className="min-w-0 flex-1"><b>{t.t}</b><div className="kbd">{fa(t.s.length)} جمله</div></div>
-                <GlassButton material="tinted" size="md" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startSession(source(t.id))}>تمرین</GlassButton>
-                <GlassButton material="tinted" size="md" className="bg-redbg text-red w-10 !px-0" icon={Icon.trash} aria-label={'پاک کردن ' + t.t} onClick={() => del(t)} />
+                <Btn size="md" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startSession(source(t.id))}>تمرین</Btn>
+                <Btn size="md" className="bg-redbg text-red w-10 !px-0" icon={Icon.trash} aria-label={'پاک کردن ' + t.t} onClick={() => del(t)} />
               </div>
             ))}
           </div>

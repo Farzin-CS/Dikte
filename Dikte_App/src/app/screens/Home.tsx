@@ -1,10 +1,9 @@
 // Today: one clear "do this now" card and the streak. Everything else has its own page.
-import { GlassButton } from '@/components/liquid-glass'
 import * as st from '../../lib/store.js'
 import { wordsOf, LANGS } from '../../lib/lessons.js'
 import { S, app, go, pickId, source, doneToday } from '../state'
 import { startSession, startReview } from './Dictation'
-import { fa, Icon } from '../ui'
+import { fa, Icon, Btn } from '../ui'
 
 type Step = { key: string; done: boolean; kicker: string; title: string; why: string; btn: string; run: () => void }
 
@@ -58,14 +57,14 @@ export default function Home() {
               <p className="hand mt-0 text-[22px] leading-[48px]">{next.why}</p>
               <div className="my-3"><div className="meter" role="img" aria-label={fa(doneN) + ' از ' + fa(all.length) + ' کار امروز انجام شد'}><span style={{ width: (doneN / all.length) * 100 + '%' }} /></div>
                 <p className="kbd mt-2">{fa(doneN)} از {fa(all.length)} کار امروز انجام شد</p></div>
-              <GlassButton material="tinted" size="xl" className="bg-pen text-on-pen mt-2 min-w-[220px]" icon={Icon.play} onClick={next.run}>{next.btn}</GlassButton>
+              <Btn size="xl" className="bg-pen text-on-pen mt-2 min-w-[220px]" icon={Icon.play} onClick={next.run}>{next.btn}</Btn>
             </>
           ) : (
             <>
               <p className="kicker">امروز</p>
               <h1 id="nowTitle" className="disp text-[clamp(30px,6vw,44px)] leading-[48px] text-ok">کارهای امروز تمام شد</h1>
               <p className="hand mt-0 text-[22px] leading-[48px]">آفرین. اگر حوصله داری، یک دیکته دیگر بنویس. فردا کارهای تازه منتظرت است.</p>
-              <GlassButton material="tinted" size="xl" className="bg-page text-ink mt-2 min-w-[220px]" icon={Icon.again} onClick={() => go('practice')}>یک دیکته دیگر</GlassButton>
+              <Btn size="xl" className="bg-page text-ink mt-2 min-w-[220px]" icon={Icon.again} onClick={() => go('practice')}>یک دیکته دیگر</Btn>
             </>
           )}
         </div>

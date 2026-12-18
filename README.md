@@ -27,7 +27,7 @@ Every word in the lessons has its Persian meaning, and German nouns come with th
 - **Your own texts.** Paste any German or English text and Dikte splits it into sentences.
 - **Lessons included.** 7 German and 5 English lessons in three levels, with 96 words and their Persian meanings.
 - **Today screen.** One card shows the next thing to do today (dictation, review, cards, then articles) and how many of today's tasks are done, next to your streak for the week.
-- **Liquid Glass interface.** Every button, tab, menu, dialog, slider, switch and notice is a [Liquid Glass](https://liquidglass.onemorethink.dev/docs) component. On devices without WebGL2 each one draws as a plain frosted panel instead.
+- **Liquid Glass interface.** The header, the bottom bar, tabs, menus, dialogs, sliders, switches and notices are [Liquid Glass](https://liquidglass.onemorethink.dev/docs) components. Buttons inside the page are plain CSS in the same shape, because WebGL glass in scrolling content misdrew on some Android phones. On devices without WebGL2 each glass component draws as a plain frosted panel instead.
 - **Offline and installable.** Fonts and files are stored on the device, and it installs like an app. Light and dark themes, with reduced-motion support.
 
 Dikte uses the device's own German or English voice. If the device has none for that language, Dikte shows the sentence for 3 seconds instead.

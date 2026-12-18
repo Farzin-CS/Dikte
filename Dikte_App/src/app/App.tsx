@@ -118,8 +118,9 @@ export default function App() {
       <main className="mx-auto max-w-5xl px-4 pt-3 pb-36">
         <div className="screen" key={app.route + app.lang}><Screen /></div>
       </main>
+      <div className="dockfade" aria-hidden="true" />
       <nav className="fixed inset-x-0 bottom-0 z-20 flex justify-center px-3 pb-[max(14px,env(safe-area-inset-bottom))]" aria-label="بخش‌ها">
-        <GlassTabs size="lg" aria-label="بخش‌ها" value={dockValue} onValueChange={(r: Route) => { stop(); if (location.hash !== '#' + r) history.pushState(null, '', '#' + r); app.route = r; emit(); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) }}
+        <GlassTabs size="lg" className="dock" highlightClassName="bg-[color-mix(in_srgb,var(--pen)_16%,var(--paper))]" aria-label="بخش‌ها" value={dockValue} onValueChange={(r: Route) => { stop(); if (location.hash !== '#' + r) history.pushState(null, '', '#' + r); app.route = r; emit(); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) }}
           options={DOCK.map((d) => ({ value: d.value, icon: d.icon, 'aria-label': d.label, label: <span className="hidden min-[520px]:inline">{d.label}</span> }))} />
       </nav>
       <GlassToaster side="top" align="center" />

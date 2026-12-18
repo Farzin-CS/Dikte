@@ -1,13 +1,12 @@
 // German articles: pick der, die or das for a noun; the right one shows in its colour and is read aloud.
 import { useEffect } from 'react'
-import { GlassButton } from '@/components/liquid-glass'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import * as st from '../../lib/store.js'
 import { articleRule, gradeOf } from '../../lib/check.js'
 import { ART_NAME, wordsOf } from '../../lib/lessons.js'
 import { stop } from '../../lib/speech.js'
 import { S, app, emit, go, markPractice, setLang } from '../state'
-import { ART_COLOR, Dots, Icon, Lat, Medal, Noun, SayButton, Stamp, WordChips, fa, headFor, shuffle, speak } from '../ui'
+import { ART_COLOR, Dots, Icon, Lat, Medal, Noun, SayButton, Stamp, WordChips, fa, headFor, shuffle, speak, Btn } from '../ui'
 
 const RULES: [string, string, string][] = [
   ['-ung', 'die', 'die Übung'], ['-heit', 'die', 'die Gesundheit'], ['-keit', 'die', 'die Möglichkeit'], ['-schaft', 'die', 'die Freundschaft'],
@@ -94,8 +93,8 @@ function Setup() {
         <div><b>{fa(hard)}</b><small>اسم سخت</small></div>
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
-        <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startArts(false)}>شروع ۱۰ اسم</GlassButton>
-        {hard > 0 && <GlassButton material="tinted" size="lg" className="bg-page text-ink" onClick={() => startArts(true)}>فقط اسم‌های سخت من</GlassButton>}
+        <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startArts(false)}>شروع ۱۰ اسم</Btn>
+        {hard > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startArts(true)}>فقط اسم‌های سخت من</Btn>}
       </div>
     </>
   )
@@ -129,9 +128,9 @@ function Ask({ A }: { A: any }) {
           const look = !r ? 'bg-gbg text-g' : a === w.a ? 'bg-g text-paper' : a === r.pick ? 'bg-red text-paper' : 'bg-page text-soft'
           return (
             <div key={a} className={ART_COLOR[a]}>
-              <GlassButton material="tinted" size="xl" className={look + ' w-full'} disabled={!!r} aria-label={a + '، ' + ART_NAME[a]} onClick={() => pick(A, a)}>
+              <Btn size="xl" className={look + ' w-full'} disabled={!!r} aria-label={a + '، ' + ART_NAME[a]} onClick={() => pick(A, a)}>
                 <span className="flex flex-col items-center leading-tight"><b lang="de" className="text-[22px]">{a}</b><small className="text-[12px] opacity-80">{ART_NAME[a]} · {fa(k + 1)}</small></span>
-              </GlassButton>
+              </Btn>
             </div>
           )
         })}
@@ -145,7 +144,7 @@ function Ask({ A }: { A: any }) {
               : !r.ok && <p>این اسم قاعده ساده‌ای ندارد. با رنگش حفظش کن: <Noun w={w} /></p>}
           </div>
           <div className="mt-5 flex justify-center">
-            <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" icon={Icon.arrow} iconPosition="end" autoFocus onClick={() => next(A)}>{A.i < A.list.length - 1 ? 'اسم بعد' : 'دیدن نمره'}</GlassButton>
+            <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.arrow} iconPosition="end" autoFocus onClick={() => next(A)}>{A.i < A.list.length - 1 ? 'اسم بعد' : 'دیدن نمره'}</Btn>
           </div>
         </>
       )}
@@ -166,9 +165,9 @@ function Result({ A }: { A: any }) {
       <Medal m={A.milestone} />
       {miss.length > 0 && <div className="mb-5 flex justify-center"><WordChips list={miss} lang="de" /></div>}
       <div className="flex flex-wrap justify-center gap-3">
-        <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startArts(false)}>۱۰ اسم دیگر</GlassButton>
-        {miss.length > 0 && <GlassButton material="tinted" size="lg" className="bg-page text-ink" onClick={() => startArts(true)}>فقط اسم‌های سخت</GlassButton>}
-        <GlassButton material="tinted" size="lg" className="bg-page text-ink" icon={Icon.home} onClick={() => go('home')}>امروز</GlassButton>
+        <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startArts(false)}>۱۰ اسم دیگر</Btn>
+        {miss.length > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startArts(true)}>فقط اسم‌های سخت</Btn>}
+        <Btn size="lg" className="bg-page text-ink" icon={Icon.home} onClick={() => go('home')}>امروز</Btn>
       </div>
     </div>
   )
@@ -180,7 +179,7 @@ export default function Articles() {
       <section className="paper"><div className="margin" /><div className="in">
         <h1 className="disp text-[clamp(26px,5vw,36px)] leading-[48px]">آرتیکل فقط در آلمانی است</h1>
         <p className="sub">در انگلیسی همه اسم‌ها فقط <Lat lang="en">the</Lat> دارند. برای تمرین der، die و das زبان را آلمانی کن.</p>
-        <GlassButton material="tinted" size="lg" className="bg-pen text-on-pen" onClick={() => setLang('de')}>رفتن به آلمانی</GlassButton>
+        <Btn size="lg" className="bg-pen text-on-pen" onClick={() => setLang('de')}>رفتن به آلمانی</Btn>
       </div></section>
     )
   }
