@@ -26,6 +26,7 @@ Every word in the lessons has its Persian meaning, and German nouns come with th
 - **Progress.** Grade chart, practice calendar, daily streak, most frequent mistake types and a review box for misspelled words.
 - **Your own texts.** Paste any German or English text and Dikte splits it into sentences.
 - **Lessons included.** 7 German and 5 English lessons in three levels, with 96 words and their Persian meanings.
+- **Liquid Glass.** The main buttons, the language switch and the mobile bottom bar are drawn as refracting glass with [Liquid Glass](https://liquidglass.onemorethink.dev/docs). Browsers without WebGL2 keep the plain look.
 - **Offline and installable.** Fonts and files are stored on the device, and it installs like an app. Light and dark themes, with reduced-motion support.
 
 Dikte uses the device's own German or English voice. If the device has none for that language, Dikte shows the sentence for 3 seconds instead.
@@ -42,7 +43,7 @@ To install it as an app, use the install icon in the address bar in Chrome or Ed
 
 ## Run it locally
 
-Dikte is plain HTML, CSS and JavaScript with ES modules and no build step. It needs a local web server, because browsers block ES modules on `file://` pages.
+Dikte is plain HTML, CSS and JavaScript with ES modules and no build step to run it. It needs a local web server, because browsers block ES modules on `file://` pages.
 
 ```bash
 git clone https://github.com/Farzin-CS/Dikte.git
@@ -51,6 +52,13 @@ npx serve .
 ```
 
 Open the address that `serve` prints.
+
+The glass layer is a prebuilt file, `assets/vendor/glass.js`, committed with the app. Rebuild it only after changing `glass/`:
+
+```bash
+npm install
+npm run build:glass
+```
 
 ## Tests
 
@@ -71,6 +79,8 @@ Dikte is a static site: put the `Dikte_App` folder on any static host. On Netlif
 |---|---|
 | `Dikte_App/index.html` | The app page |
 | `Dikte_App/assets/js/` | `check.js` (marking engine), `lessons.js`, `store.js` (local storage, Leitner boxes, streak), `speech.js`, `app.js` |
+| `Dikte_App/glass/` | `mount.tsx` (which elements get glass) and `liquid-glass/` (library files copied unchanged) |
+| `Dikte_App/assets/vendor/glass.js` | The built glass layer, loaded only where WebGL2 exists |
 | `Dikte_App/assets/fonts/` | Vazirmatn, Mirza and Lalezar, stored with the app |
 | `Dikte_App/sw.js` | Service worker for offline use |
 | `Dikte_App/tests/` | Node tests |
@@ -82,4 +92,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Work on a `feature/...` or `fix/...` bra
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Font licenses are in `Dikte_App/assets/fonts/`.
+MIT. See [LICENSE](LICENSE). Font licenses are in `Dikte_App/assets/fonts/`. Liquid Glass is by Bilal Gürsen under the MIT license, in `Dikte_App/glass/liquid-glass/LICENSE`. React and React DOM, bundled into `glass.js`, are MIT.
