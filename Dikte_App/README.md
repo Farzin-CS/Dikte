@@ -6,15 +6,15 @@ The full guide is in the [main README](../README.md). The design rules are in [D
 
 | File | What it does |
 |---|---|
-| `index.html` | All screens: Today, Dictation, My letters, Write, Progress report |
-| `assets/js/check.js` | Checking engine: word-by-word comparison, sound-alike letters, half-space, grade out of 20 |
-| `assets/js/lessons.js` | The ready lessons, in three levels |
-| `assets/js/store.js` | Saving on the device: report, streak, review box, your own texts |
-| `assets/js/speech.js` | Reading sentences aloud with the device's Persian voice |
-| `assets/js/app.js` | Screens and the practice flow |
+| `index.html` | All screens: Today, Dictation, Cards, Articles, My own text, Progress report |
+| `assets/js/check.js` | Checking engine for German and English: word-by-word comparison, articles, capital letters, ä ö ü ß, kinds of mistake, Persian tips, grade out of 20, article ending rules |
+| `assets/js/lessons.js` | The ready German and English lessons, with each word's Persian meaning, German article and plural |
+| `assets/js/store.js` | Saving on the device: report, streak, mistakes, review box, cards, articles, your own texts. Brings over days and history from Dikte 2 |
+| `assets/js/speech.js` | Reading aloud with the device's German or English voice |
+| `assets/js/app.js` | Screens, the dictation flow, word cards and the article drill |
 | `assets/css/app.css` | All styles |
 | `sw.js` | Offline support. Raise `VERSION` whenever the files change |
-| `tests/check.test.mjs` | Tests for the checking engine (`npm test`) |
+| `tests/check.test.mjs` | Tests for the checking engine and the lessons (`npm test`) |
 
 ## Run
 
