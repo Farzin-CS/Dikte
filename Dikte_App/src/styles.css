@@ -1,0 +1,289 @@
+/* The glass kit's runtime styles declare `components` before this file loads,
+   so app styles get their own layer, placed after Tailwind's base. */
+@layer properties, theme, base, app, components, utilities;
+@import 'tailwindcss';
+@source './components/liquid-glass';
+
+/* Dark mode follows the device, unless the learner picked light or dark in settings. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) { @slot; }
+  }
+  &:where([data-theme='dark'], [data-theme='dark'] *) { @slot; }
+}
+
+@theme inline {
+  --font-sans: Vazirmatn, Tahoma, system-ui, sans-serif;
+  --font-hand: Mirza, Vazirmatn, serif;
+  --font-disp: Lalezar, Vazirmatn, sans-serif;
+  --color-page: var(--bg);
+  --color-paper: var(--paper);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-pen: var(--pen);
+  --color-on-pen: var(--on-pen);
+  --color-red: var(--red);
+  --color-redbg: var(--redbg);
+  --color-ok: var(--ok);
+  --color-g: var(--g);
+  --color-gbg: var(--gbg);
+}
+
+@font-face{font-family:Vazirmatn;font-weight:400;font-display:swap;src:url(/assets/fonts/vazirmatn-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:Vazirmatn;font-weight:400;font-display:swap;src:url(/assets/fonts/vazirmatn-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Vazirmatn;font-weight:600;font-display:swap;src:url(/assets/fonts/vazirmatn-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Vazirmatn;font-weight:600;font-display:swap;src:url(/assets/fonts/vazirmatn-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Vazirmatn;font-weight:800;font-display:swap;src:url(/assets/fonts/vazirmatn-arabic-800-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Vazirmatn;font-weight:800;font-display:swap;src:url(/assets/fonts/vazirmatn-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Lalezar;font-weight:400;font-display:swap;src:url(/assets/fonts/lalezar-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Lalezar;font-weight:400;font-display:swap;src:url(/assets/fonts/lalezar-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Mirza;font-weight:400;font-display:swap;src:url(/assets/fonts/mirza-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Mirza;font-weight:400;font-display:swap;src:url(/assets/fonts/mirza-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Mirza;font-weight:600;font-display:swap;src:url(/assets/fonts/mirza-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Mirza;font-weight:600;font-display:swap;src:url(/assets/fonts/mirza-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1fb,#0b0f26);
+--paper:light-dark(#ffffff,#141a3a);
+--line:light-dark(#cfd8f5,#26305f);
+--ink:light-dark(#141a3a,#e4e8ff);
+--soft:light-dark(#5a6290,#9aa3d6);
+--pen:light-dark(#2340c4,#8ea2ff);
+--on-pen:light-dark(#ffffff,#0b0f26);
+--red:light-dark(#d9202b,#ff6168);
+--redbg:light-dark(#fde8e9,#3a1424);
+--ok:light-dark(#1f7a4d,#5fd49a);
+--shadow:light-dark(rgba(20,30,90,.45),rgba(0,0,0,.6));
+--ease:cubic-bezier(.2,.8,.2,1);
+--spring:cubic-bezier(.34,1.56,.64,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
+@layer base{
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 Vazirmatn,Tahoma,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+h1,h2,h3{line-height:1.2;font-weight:800}
+}
+
+/* Notebook pieces. See DESIGN.md. Glass hosts never sit inside an element that moves with a CSS transform. */
+@layer app{
+.hand{font-family:Mirza,Vazirmatn,serif}
+.disp{font-family:Lalezar,Vazirmatn,sans-serif;font-weight:400}
+.lat{font-family:Vazirmatn,system-ui,sans-serif;unicode-bidi:isolate}
+.noun{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
+.noun b{color:var(--g);font-weight:800}
+.hand .noun b{font-family:Vazirmatn,sans-serif;font-size:.8em}
+.g-der{--g:light-dark(#1769d6,#7fb3ff);--gbg:light-dark(#e3eeff,#14264d)}
+.g-die{--g:light-dark(#b3197a,#ff86c8);--gbg:light-dark(#fbe3f2,#3d1530)}
+.g-das{--g:light-dark(#138048,#62d79e);--gbg:light-dark(#e1f6ea,#0f3324)}
+
+/* a screen fades in; nothing on it slides, so the glass on it is measured where it rests */
+.screen{animation:fade .4s var(--ease) both}
+@keyframes fade{from{opacity:0}}
+.rise{animation:rise .5s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+
+.paper{background:var(--paper);border-radius:24px;position:relative;overflow:hidden;
+box-shadow:0 1px 0 var(--line),0 18px 40px -22px var(--shadow);
+background-image:repeating-linear-gradient(to bottom,transparent 0 47px,var(--line) 47px 48px);background-position:0 30px}
+.paper .margin{position:absolute;inset-block:0;inset-inline-start:46px;width:2px;background:var(--red);opacity:.35}
+.paper .in{padding:30px 72px 30px 28px;position:relative}
+@media(max-width:600px){.paper .in{padding:24px 54px 24px 16px}.paper .margin{inset-inline-start:36px}}
+.card{background:var(--paper);border-radius:24px;padding:22px;box-shadow:0 18px 40px -26px var(--shadow)}
+.card h2{font-size:19px;margin-bottom:4px}
+.sub{color:var(--soft);font-size:14px;margin:0 0 14px}
+.empty{color:var(--soft);font-size:15px;background:var(--bg);border-radius:14px;padding:14px;margin:0}
+.kicker{margin:0 0 4px;color:var(--red);font-weight:800;font-size:14px}
+.kbd{font-size:13px;color:var(--soft)}
+.okc{color:var(--ok)}.redc{color:var(--red)}
+.note{font-size:14px;color:var(--soft);background:var(--bg);border-radius:14px;padding:10px 14px;margin:0 0 14px}
+.note b{color:var(--ink)}
+.h3{font-size:14px;color:var(--soft);font-weight:600;margin:16px 0 8px}
+
+/* streak week */
+.week{display:flex;gap:8px;justify-content:space-between}
+.week div{flex:1;text-align:center;font-size:13px;color:var(--soft)}
+.week i{display:block;height:34px;border-radius:10px;background:var(--bg);margin-bottom:4px;transition:background .4s var(--ease)}
+.week i.done{background:var(--pen)}
+.week i.today{outline:2px dashed var(--pen);outline-offset:-2px}
+.week i.today.done{outline-style:solid}
+.flame{color:var(--red)}
+
+/* progress dots */
+.dots{display:flex;gap:6px}
+.dots i{flex:0 1 22px;min-width:6px;height:8px;border-radius:9px;background:var(--line);transition:background .4s,width .4s var(--ease)}
+.dots i.cur{flex-basis:38px;background:var(--pen)}.dots i.done{background:var(--ok)}.dots i.bad{background:var(--red)}
+.meter{height:8px;border-radius:9px;background:var(--bg);overflow:hidden}
+.meter span{display:block;height:100%;background:var(--pen);border-radius:9px;transition:width .8s var(--ease)}
+
+/* dictation */
+.lines p{margin:0;font:clamp(22px,3vw,28px)/48px Mirza,Vazirmatn,serif;filter:blur(6px);user-select:none;transition:filter .6s var(--ease)}
+.lines.peek p{filter:none}
+.wave{display:flex;gap:4px;align-items:center;height:44px}
+.wave i{width:5px;height:10px;border-radius:5px;background:var(--pen);opacity:.4}
+.wave.on i{animation:bar .9s var(--ease) infinite alternate;opacity:1}
+.wave i:nth-child(2n){animation-delay:.15s}.wave i:nth-child(3n){animation-delay:.3s}.wave i:nth-child(5n){animation-delay:.45s}
+@keyframes bar{to{height:40px}}
+.flash{font:26px/1.6 Mirza,Vazirmatn,serif;color:var(--pen);display:block;margin-top:6px;transition:opacity .4s}
+.answer{width:100%;border:0;resize:none;background:transparent;color:var(--pen);font:30px/48px Mirza,Vazirmatn,serif;padding:0;min-height:144px;outline:0;text-align:left}
+.answer::placeholder{color:var(--line)}
+.answer.one{min-height:0;height:56px;border-bottom:2px solid var(--line)}
+.answer.one:focus{border-bottom-color:var(--pen)}
+.fix{font-size:30px;line-height:2.3;word-spacing:6px}
+.w{display:inline-block;position:relative;opacity:0;animation:penl .55s var(--ease) forwards}
+@keyframes penl{from{opacity:0;clip-path:inset(-80% 100% -30% 0)}to{opacity:1;clip-path:inset(-80% -10% -30% -10%)}}
+.w.bad .u{color:var(--soft);text-decoration:line-through 2px var(--red)}
+.w .c{position:absolute;inset-inline-start:0;bottom:62%;font-size:22px;color:var(--red);white-space:nowrap}
+.w .c em{font-style:normal;background:var(--redbg);border-radius:4px;box-shadow:0 2px 0 var(--red)}
+.w.half .u{text-decoration:underline wavy 2px var(--red)}
+.w.miss .u{color:var(--red);opacity:.85}
+.w.extra .u{color:var(--soft);text-decoration:line-through 2px var(--red)}
+.w.ok .u{color:var(--pen)}
+.tips{display:grid;gap:10px;margin-top:18px}
+.tip{display:flex;gap:12px;align-items:flex-start;background:var(--redbg);border-radius:16px;padding:12px 14px;animation:rise .5s var(--ease) both}
+.tip .l{font:22px/1 Mirza,Vazirmatn,serif;color:var(--red);min-width:72px;text-align:center;overflow-wrap:anywhere}
+.tip p{margin:0;font-size:15px}
+.allgood{display:flex;align-items:center;gap:12px;color:var(--ok);font-weight:800;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.wchip{display:inline-flex;align-items:baseline;gap:8px;background:var(--bg);border-radius:14px;padding:8px 12px;font-size:17px;transition:transform .2s var(--spring);animation:rise .4s var(--ease) both}
+button.wchip:hover{transform:translateY(-2px)}
+button.wchip:active{transform:scale(.96)}
+.wchip>span{color:var(--soft);font-size:14px}
+.wchip.okw{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ok) 40%,transparent)}
+.wchip.badw{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--red) 40%,transparent)}
+.words{display:flex;flex-wrap:wrap;gap:8px}
+.words span{font:24px/1.4 Mirza,serif;padding:4px 14px;border-radius:12px;background:var(--bg)}
+
+/* result */
+.result{text-align:center;padding:24px 4px}
+.result h2{font:400 36px/1.2 Lalezar,Vazirmatn,sans-serif;color:var(--pen);margin-bottom:8px}
+.result p{color:var(--soft);max-width:520px;margin:0 auto 18px}
+.stamp{width:180px;height:180px;margin:6px auto 18px;border:6px double var(--red);border-radius:50%;display:grid;place-items:center;color:var(--red);transform:rotate(-12deg);animation:stamp .7s var(--spring) both}
+.stamp b{font:72px/1 Lalezar,sans-serif}
+.stamp small{display:block;font-size:15px;margin-top:-6px}
+@keyframes stamp{from{transform:scale(2.2) rotate(-30deg);opacity:0}to{transform:rotate(-12deg);opacity:1}}
+.medal{display:inline-block;background:var(--redbg);color:var(--red);font-weight:800;border-radius:99px;padding:8px 18px;animation:stamp2 .7s var(--spring) .3s both}
+@keyframes stamp2{from{transform:scale(1.6);opacity:0}}
+
+/* flashcard: a plain paper card that flips; the glass buttons sit outside it */
+.flip{position:relative;display:block;width:100%;aspect-ratio:1.45;perspective:1200px;border-radius:26px;text-align:center}
+.face{position:absolute;inset:0;border-radius:26px;background:var(--paper);box-shadow:0 22px 50px -26px var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .6s var(--spring)}
+.face.front{background-image:repeating-linear-gradient(to bottom,transparent 0 39px,var(--line) 39px 40px)}
+.face.back{transform:rotateY(180deg)}
+.flip.on .front{transform:rotateY(-180deg)}
+.flip.on .back{transform:rotateY(0)}
+.flip:active .face{scale:.98}
+.badge{position:absolute;top:14px;inset-inline-start:16px;font-size:12px;font-weight:800;color:var(--soft);background:var(--bg);padding:3px 10px;border-radius:99px}
+.cword{font-size:clamp(34px,7vw,52px);color:var(--ink);line-height:1.2}
+.cword.sm{font-size:24px}
+.cmean{font:800 clamp(28px,5vw,40px)/1.3 Vazirmatn,sans-serif;color:var(--pen)}
+.cplural,.cex{margin:0;color:var(--soft);font-size:15px}
+.cex{max-width:42ch}
+.cex mark{background:var(--redbg);color:var(--red);border-radius:4px;padding:0 2px}
+.cask{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;position:relative;padding-top:26px}
+.cask .badge{top:0;inset-inline-start:0}
+.cstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 6px}
+.cstats div{background:var(--bg);border-radius:16px;padding:12px;text-align:center}
+.cstats b{display:block;font:30px/1.2 Lalezar,sans-serif;color:var(--pen)}
+.cstats small{color:var(--soft);font-size:13px}
+
+/* articles */
+.astage{text-align:center;padding:18px 0 8px;border-radius:22px;transition:background .5s var(--ease)}
+.astage.done{background:var(--gbg)}
+.aword{font-size:clamp(40px,8vw,64px);line-height:1.2}
+.slot{display:inline-block;min-width:2.6em;font:800 .7em/1.4 Vazirmatn,sans-serif;border-radius:14px;padding:0 .2em;vertical-align:middle}
+.slot.q{border:3px dashed var(--line);color:var(--soft)}
+.slot.g-der,.slot.g-die,.slot.g-das{background:var(--g);color:var(--paper);animation:pop .5s var(--spring)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.ameaning{margin:6px 0 10px;color:var(--soft);font-size:17px}
+.aafter{margin-top:14px;border-radius:16px;padding:12px 16px;animation:fade .4s var(--ease) both}
+.aafter.ok{background:color-mix(in srgb,var(--ok) 14%,var(--paper))}
+.aafter.bad{background:var(--redbg)}
+.aafter>b{display:block;font-size:17px}
+.aafter p{margin:4px 0 0;font-size:15px}
+.legend{display:grid;gap:8px}
+.legend div{display:flex;align-items:center;gap:12px;background:var(--gbg);border-radius:14px;padding:8px 14px}
+.legend b{color:var(--g);font-size:24px;min-width:56px}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.rule{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:center;gap:2px 8px;background:var(--gbg);border-radius:12px;padding:8px 12px}
+.rule b{color:var(--g);font-size:18px}
+.rule .lat{color:var(--g);font-weight:800}
+.rule small{grid-column:1/-1;color:var(--soft);font-size:13px}
+
+/* my text */
+.editor{width:100%;border:0;resize:vertical;background:transparent;color:var(--ink);font:24px/48px Mirza,Vazirmatn,serif;padding:0;min-height:192px;outline:0;text-align:left}
+.hl{font:24px/48px Mirza,serif}
+.hl mark{background:var(--redbg);color:var(--red);border-radius:4px;padding:0 1px}
+
+/* progress page */
+.famrow{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.famrow b{font:30px/1 Mirza,serif;letter-spacing:6px;color:var(--pen)}
+.famrow .bar{height:12px;border-radius:9px;background:var(--bg);overflow:hidden}
+.famrow .bar span{display:block;height:100%;background:var(--red);border-radius:9px;transform-origin:right;animation:grow2 .9s var(--ease) both}
+@keyframes grow2{from{transform:scaleX(0)}}
+.famrow small{display:block;color:var(--soft);font-size:13px}
+.box{display:flex;gap:6px;align-items:end;height:96px;margin-bottom:6px}
+.box div{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:4px;font-size:13px;color:var(--soft);height:100%}
+.box span{width:100%;background:var(--pen);border-radius:8px 8px 4px 4px;opacity:.85;transform-origin:bottom;animation:grow .8s var(--ease) both}
+.box div:first-child span{background:var(--red)}
+@keyframes grow{from{transform:scaleY(0)}}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.stat{background:var(--paper);border-radius:18px;padding:14px;text-align:center;box-shadow:0 12px 30px -24px var(--shadow)}
+.stat b{display:block;font:34px/1.2 Lalezar,sans-serif;color:var(--pen)}
+.stat small{color:var(--soft)}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .gt{fill:var(--soft);font:12px Vazirmatn,sans-serif}
+.chart .ar{fill:color-mix(in srgb,var(--pen) 14%,transparent)}
+.chart .ln{fill:none;stroke:var(--pen);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s var(--ease) forwards}
+.chart .pt{fill:var(--paper);stroke:var(--pen);stroke-width:3}
+@keyframes draw{to{stroke-dashoffset:0}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .cd{text-align:center;font-size:12px;color:var(--soft)}
+.cal i{aspect-ratio:1;border-radius:8px;background:var(--bg)}
+.cal i.on{background:var(--pen)}
+.cal i.now{outline:2px dashed var(--pen);outline-offset:-2px}
+.hrow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:start;background:var(--paper);border-radius:18px;padding:12px 16px;box-shadow:0 12px 30px -24px var(--shadow);transition:transform .2s var(--spring)}
+.hrow:hover{transform:translateY(-2px)}
+.mini{width:56px;height:56px;border:3px double var(--red);border-radius:50%;display:grid;place-items:center;color:var(--red);font:24px/1 Lalezar,sans-serif;transform:rotate(-10deg)}
+.mini.good{border-color:var(--ok);color:var(--ok)}
+.hdetail{background:var(--paper);border-radius:18px;padding:16px 20px;margin-top:-6px;animation:fade .4s var(--ease) both}
+.hdetail .fix{font-size:24px}
+.hdetail .w .c{font-size:18px}
+
+/* Buttons inside page content: the glass shape in plain CSS (a light rim, a soft shadow), no WebGL.
+   Real glass stays only on fixed parts: header, bottom bar, dialogs, menus, toasts. */
+.btn{position:relative;outline:none;border:0;
+box-shadow:inset 0 1px 0 rgb(255 255 255/.45),inset 0 0 0 1px rgb(0 0 0/.06),0 1px 2px rgb(0 0 0/.08),0 8px 20px -10px var(--shadow);
+transition:transform .35s var(--spring),box-shadow .2s var(--ease),filter .2s var(--ease)}
+.btn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+background:linear-gradient(to bottom,rgb(255 255 255/.22),rgb(255 255 255/0) 55%)}
+@media(hover:hover){.btn:not(:disabled):hover{filter:brightness(1.05);transform:scale(1.03)}}
+.btn:not(:disabled):active{transform:scale(.96);transition-duration:.12s}
+.btn:focus-visible{box-shadow:0 0 0 2px var(--paper),0 0 0 4px #3291ff}
+.btn:disabled{cursor:not-allowed;opacity:.4}
+/* the German letter keys: one pill, keys side by side */
+.keys{display:inline-flex;align-items:center;height:40px;padding:0 4px;border-radius:999px;font-weight:600}
+.keys button{min-width:36px;height:32px;border-radius:999px;font-size:16px;cursor:pointer;transition:background .15s var(--ease),transform .25s var(--spring)}
+.keys button:hover{background:var(--line)}
+.keys button:active{transform:scale(.9)}
+.keys button:focus-visible{outline:2px solid #3291ff;outline-offset:-2px}
+.keys i{width:1px;height:18px;background:var(--line);margin:0 4px}
+/* the bottom bar: a solid frosted pill, so page text never shows through its icons */
+.dock{background:color-mix(in srgb,var(--paper) 94%,transparent)!important;
+-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);
+box-shadow:inset 0 0 0 1px var(--line),0 10px 30px -10px var(--shadow)}
+.dockfade{position:fixed;inset-inline:0;bottom:0;height:96px;z-index:19;pointer-events:none;
+background:linear-gradient(to top,var(--bg) 35%,color-mix(in srgb,var(--bg) 0%,transparent))}
+}
+
+/* Reduced motion: our own motion stops. The glass components freeze themselves. */
+@media (prefers-reduced-motion:reduce){
+.screen,.rise,.tip,.wchip,.w,.stamp,.medal,.slot,.aafter,.hdetail,.famrow .bar span,.box span,.chart .ln,.wave.on i{animation:none!important}
+.w,.tip,.wchip{opacity:1}
+.face,.week i,.meter span,.lines p,.hrow,button.wchip,.dots i,.btn,.keys button{transition:none!important}
+.btn:not(:disabled):hover,.btn:not(:disabled):active,.keys button:active{transform:none}
+.chart .ln{stroke-dasharray:none}
+.stamp{transform:rotate(-12deg)}
+}

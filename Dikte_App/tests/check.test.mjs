@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { check, grade, gradeOf, norm, splitSentences, articleRule } from '../assets/js/check.js';
-import { LESSONS, wordsOf } from '../assets/js/lessons.js';
+import { check, grade, gradeOf, norm, splitSentences, articleRule } from '../src/lib/check.js';
+import { LESSONS, wordsOf } from '../src/lib/lessons.js';
 
 const DE = 'Der Tisch steht neben dem Bett.';
 
