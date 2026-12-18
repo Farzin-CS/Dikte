@@ -5,12 +5,13 @@ import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import * as st from '../../lib/store.js'
 import { check, gradeOf } from '../../lib/check.js'
-import { LANGS, wordsOf } from '../../lib/lessons.js'
+import { LANGS } from '../../lib/lessons.js'
 import { stop } from '../../lib/speech.js'
-import { app, emit, go, lessonsOf, source, markPractice } from '../state'
-import { Dots, FixBox, Icon, KeyBar, Lat, Medal, Noun, SayButton, Stamp, Tips, WordChips, fa, headFor, shuffle, speak, Btn } from '../ui'
+import { app, emit, go, allSources, allWords, source, markPractice } from '../state'
+import { Dots, ExitBtn, FixBox, Icon, KeyBar, Lat, Medal, Noun, SayButton, Stamp, Tips, WordChips, fa, headFor, shuffle, speak, Btn } from '../ui'
 
-const pool = () => wordsOf(app.lang, app.cLesson || undefined)
+/* words with a meaning: one list, or all of them with my own first */
+const pool = () => (app.cLesson ? source(app.cLesson).w : allWords()).filter((w: any) => w.fa)
 
 function startCards(all: boolean) {
   stop()
@@ -61,7 +62,7 @@ function Setup() {
   const p = pool()
   const due = p.filter((w: any) => st.cardDue(w.key)).length
   const known = p.filter((w: any) => (st.cardOf(w.key) || {}).b >= 3).length
-  const opts = [{ value: 'all', label: 'همه درس‌ها' }, ...lessonsOf().map((l: any) => ({ value: l.id, label: l.t }))]
+  const opts = [{ value: 'all', label: 'همه کلمه‌ها' }, ...allSources().filter((x) => x.w.some((w: any) => w.fa)).map((x) => ({ value: x.id, label: (x.kind === 'text' ? 'کلمه‌های من · ' : '') + x.t }))]
   return (
     <section className="paper" aria-labelledby="cTitle">
       <div className="margin" />
@@ -77,8 +78,8 @@ function Setup() {
         <GlassTabs aria-label="نوع تمرین" value={app.cMode} onValueChange={(v: 'mean' | 'write') => { app.cMode = v; emit() }}
           options={[{ value: 'mean', label: 'معنی را بگو', icon: Icon.eye }, { value: 'write', label: 'کلمه را بنویس', icon: Icon.pen }]} />
         <p className="kbd mt-2">{app.cMode === 'mean' ? 'کلمه را می‌بینی و می‌شنوی، معنی‌اش را به یاد می‌آوری.' : 'معنی را می‌بینی و کلمه را می‌نویسی.'}</p>
-        <h3 className="h3">از کدام درس؟</h3>
-        <div className="max-w-md"><GlassSelect label="درس" options={opts} value={app.cLesson || 'all'} onValueChange={(v: string | null) => { app.cLesson = !v || v === 'all' ? '' : v; emit() }} /></div>
+        <h3 className="h3">از کدام فهرست؟</h3>
+        <div className="max-w-md"><GlassSelect label="فهرست" options={opts} value={app.cLesson || 'all'} onValueChange={(v: string | null) => { app.cLesson = !v || v === 'all' ? '' : v; emit() }} /></div>
         <div className="mt-6 flex flex-wrap gap-3">
           <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startCards(false)}>{due ? 'شروع ' + fa(Math.min(12, due)) + ' کارت' : 'تمرین دوباره کارت‌ها'}</Btn>
           {due > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startCards(true)}>تمرین همه کارت‌ها</Btn>}
@@ -101,7 +102,7 @@ function Result({ C }: { C: any }) {
       {miss.length > 0 && <div className="mb-5 flex justify-center"><WordChips list={miss} lang={C.lang} /></div>}
       <div className="flex flex-wrap justify-center gap-3">
         <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startCards(true)}>دوباره</Btn>
-        <Btn size="lg" className="bg-page text-ink" onClick={() => { app.C = null; emit() }}>درس دیگر</Btn>
+        <Btn size="lg" className="bg-page text-ink" onClick={() => { app.C = null; emit() }}>فهرست دیگر</Btn>
         <Btn size="lg" className="bg-page text-ink" icon={Icon.home} onClick={() => go('home')}>امروز</Btn>
       </div>
     </div>
@@ -202,7 +203,10 @@ export default function Cards() {
       {(C.mode === 'write' || C.phase === 'done') && <div className="margin" />}
       <div className={C.mode === 'write' || C.phase === 'done' ? 'in' : ''}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h1 id="cTitle2" className="text-[20px]">{C.title}</h1>
+          <div className="flex min-w-0 items-center gap-3">
+            <ExitBtn busy={C.phase !== 'done' && C.res.length > 0} onExit={() => { app.C = null }} />
+            <h1 id="cTitle2" className="min-w-0 text-[20px]">{C.title}</h1>
+          </div>
           <Dots n={C.list.length} i={C.i} res={C.res} done={C.phase === 'done'} />
         </div>
         <div key={C.sid}>{C.phase === 'done' ? <Result C={C} /> : C.mode === 'mean' ? <Mean C={C} /> : <Write C={C} />}</div>

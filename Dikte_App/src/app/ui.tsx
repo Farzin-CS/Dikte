@@ -1,9 +1,12 @@
 // Small pieces every screen uses: Persian digits, Latin words inside Persian text,
 // coloured nouns, the grade stamp, the red-pen correction and the special-letter keys.
-import type { ComponentProps, ReactNode } from 'react'
-import { say, hasVoice, voiceIsPlain } from '../lib/speech.js'
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
+import { say, stop, hasVoice, voiceIsPlain } from '../lib/speech.js'
+import { canDownload, cancelDownload, downloadVoice, onVoiceChange, removeVoice, voiceProgress, voiceSize, voiceState } from '../lib/neural.js'
+import { toast } from '@/components/liquid-glass/glass-toast'
 import { LANGS } from '../lib/lessons.js'
-import { S, app } from './state'
+import { S, app, emit } from './state'
+import { confirm } from './confirm'
 
 export const fa = (n: number | string) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d]).replace('.', '٫')
 export const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b }
@@ -64,7 +67,7 @@ export const Icon = {
 
 /** How to get a better device voice, for texts that have no recording. Shows only for languages whose device voice is missing or plain, unless always is set. */
 export function VoiceTip({ langs = [app.lang], always = false, intro = true }: { langs?: string[]; always?: boolean; intro?: boolean }) {
-  const need = langs.filter((l) => always || !hasVoice(l) || voiceIsPlain(l))
+  const need = langs.filter((l) => voiceState(l) !== 'ready' && (always || !hasVoice(l) || voiceIsPlain(l)))
   if (!need.length) return null
   const name = need.map((l) => (LANGS as any)[l].name).join(' و ')
   const native = need.map((l, i) => <span key={l}>{i ? ' یا ' : ''}<bdi lang={l}>{(LANGS as any)[l].native}</bdi></span>)
@@ -74,13 +77,81 @@ export function VoiceTip({ langs = [app.lang], always = false, intro = true }: {
     : /Android/.test(ua)
       ? <>در اندروید معمولاً: تنظیمات ‹ سیستم ‹ زبان‌ها ‹ خروجی متن به گفتار ‹ موتور <bdi>Google</bdi> ‹ نصب داده صوتی ‹ {native}، و صدای با کیفیت بالا را نصب کن.</>
       : <>در کامپیوتر، مرورگر <bdi>Edge</bdi> یا <bdi>Chrome</bdi> صدای طبیعی‌تری دارد.</>
-  return <p className="note">{intro && 'متن‌های خودت با صدای خود دستگاه خوانده می‌شوند. '}برای صدای {name} بهتر: {where}</p>
+  return <p className="note">{intro && 'کلمه‌های خودت با صدای خود دستگاه خوانده می‌شوند. '}برای صدای {name} بهتر: {where}</p>
+}
+
+/**
+ * The in-phone natural voice for the learner's own texts: download it once per language, see the
+ * progress, and (with remove) take it off again. Shows fallback when this browser or server can't offer it.
+ */
+export function NaturalVoice({ langs = [app.lang], remove = false, fallback = null }: { langs?: string[]; remove?: boolean; fallback?: ReactNode }) {
+  const [, tick] = useState(0)
+  const [size, setSize] = useState<Record<string, number> | null>(null)
+  useEffect(() => { const off = onVoiceChange(() => tick((n) => n + 1)); return () => { off() } }, [])
+  const key = langs.join()
+  useEffect(() => {
+    let live = true
+    if (!canDownload()) { setSize({}); return }
+    Promise.all(langs.map(async (l) => [l, await voiceSize(l)] as const)).then((r) => live && setSize(Object.fromEntries(r)))
+    return () => { live = false }
+  }, [key])
+  if (!size) return null
+  const shown = langs.filter((l) => size[l] || voiceState(l) === 'ready')
+  if (!shown.length) return <>{fallback}</>
+  const get = async (l: string) => {
+    try { await downloadVoice(l); toast('صدای طبیعی ' + (LANGS as any)[l].name + ' آماده است') }
+    catch (e: any) {
+      if (e?.name === 'AbortError') { toast('دانلود لغو شد'); return }
+      console.warn('voice download', e); toast('دانلود کامل نشد. اینترنت را بررسی کن و دوباره بزن.')
+    }
+  }
+  return (
+    <div className="grid gap-2">
+      {shown.map((l) => {
+        const name = (LANGS as any)[l].name
+        const st = voiceState(l)
+        if (st === 'ready') return (
+          <p key={l} className="note !m-0 flex items-center justify-between gap-3">
+            <span>صدای طبیعی {name} روی این گوشی است و کلمه‌های خودت را هم با آن می‌خواند.</span>
+            {remove && <Btn size="sm" className="bg-paper text-ink" onClick={() => removeVoice(l)}>حذف</Btn>}
+          </p>
+        )
+        if (st === 'loading') {
+          const pc = Math.round(voiceProgress(l) * 100)
+          return (
+            <div key={l} className="note !m-0" role="status">
+              <div className="flex items-center justify-between gap-3">
+                <span>دانلود صدای طبیعی {name}… {fa(pc)}٪</span>
+                <Btn size="sm" className="bg-paper text-ink" onClick={() => cancelDownload(l)}>لغو</Btn>
+              </div>
+              <div className="meter" aria-hidden="true"><span style={{ width: pc + '%' }} /></div>
+            </div>
+          )
+        }
+        return (
+          <div key={l} className="note !m-0 grid gap-2">
+            <span>کلمه‌های خودت را هم با صدای طبیعی {name} بشنو. یک بار دانلود می‌شود (حدود {fa(size[l])} مگابایت) و بعد بدون اینترنت هم کار می‌کند.</span>
+            <Btn size="md" className="bg-pen text-on-pen justify-self-start" icon={Icon.download} iconPosition="start" onClick={() => get(l)}>دانلود صدای طبیعی {name}</Btn>
+          </div>
+        )
+      })}
+    </div>
+  )
 }
 
 /** Listen to a word or sentence. */
 export const SayButton = ({ text, lang, label = 'گوش کن' }: { text: string; lang?: string; label?: string }) => (
   <Btn size="md" className="bg-page text-pen w-10 !px-0" aria-label={label} icon={Icon.sound} onClick={() => speak(text, lang)} />
 )
+
+/** Leave a practice before its end. Asks first when answers would be lost. */
+export function ExitBtn({ busy, onExit }: { busy: boolean; onExit: () => void }) {
+  const run = async () => {
+    if (busy && !(await confirm({ title: 'تمرین را می‌بندی؟', text: 'جواب‌های همین دور ذخیره نمی‌شوند. هر وقت خواستی دوباره شروع کن.', yes: 'بستن' }))) return
+    stop(); onExit(); emit()
+  }
+  return <Btn size="md" className="bg-page text-ink w-10 !px-0" aria-label="بستن تمرین" icon={Icon.x} onClick={run} />
+}
 
 export const Dots = ({ n, i, res, done }: { n: number; i: number; res: any[]; done?: boolean }) => (
   <div className="dots" aria-hidden="true">

@@ -117,7 +117,7 @@ export default function History() {
                 <div key={x.id} className="grid gap-3">
                   <button type="button" className="hrow" aria-expanded={open} onClick={() => { app.openHist = open ? null : x.id; emit() }}>
                     <span className={'mini' + (x.grade >= 17 ? ' good' : '')}>{fa(x.grade)}</span>
-                    <span><b>{x.title}</b><br /><span className="kbd">{faDate(x.date)} · {LTAG[x.lang] || ''} · {KIND[x.kind] || 'دیکته'} · {fa(x.items.length)}{x.kind === 'dict' ? ' جمله' : ' کلمه'}</span></span>
+                    <span><b>{x.title}</b><br /><span className="kbd">{faDate(x.date)} · {LTAG[x.lang] || ''} · {KIND[x.kind] || 'دیکته'} · {fa(x.items.length)}{x.items.some((it: any) => String(it.s).split(' ').length > 2) ? ' جمله' : ' کلمه'}</span></span>
                     <span className="kbd">{open ? 'بستن' : 'دیدن'}</span>
                   </button>
                   {open && <div className="hdetail"><Detail x={x} /></div>}

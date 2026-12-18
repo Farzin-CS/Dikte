@@ -99,6 +99,8 @@ background-image:repeating-linear-gradient(to bottom,transparent 0 47px,var(--li
 .okc{color:var(--ok)}.redc{color:var(--red)}
 .note{font-size:14px;color:var(--soft);background:var(--bg);border-radius:14px;padding:10px 14px;margin:0 0 14px}
 .note b{color:var(--ink)}
+.note .meter{background:var(--line);margin-top:8px}
+.note .meter span{transition-duration:.3s}
 .h3{font-size:14px;color:var(--soft);font-weight:600;margin:16px 0 8px}
 
 /* streak week */

@@ -10,7 +10,7 @@ import { LANGS } from '../lib/lessons.js'
 import { hasVoice, stop, voiceName } from '../lib/speech.js'
 import { S, app, emit, useTick, ROUTES, setLang, type Lang, type Route } from './state'
 import { ConfirmDialog, confirm } from './confirm'
-import { Icon, fa, VoiceTip } from './ui'
+import { Icon, fa, VoiceTip, NaturalVoice } from './ui'
 import Home from './screens/Home'
 import Dictation from './screens/Dictation'
 import Cards from './screens/Cards'
@@ -44,7 +44,7 @@ function Settings() {
   const pen = dark === 'dark' ? '#8ea2ff' : '#2340c4'
   const v = (l: Lang) => LANGS[l].name + ' ' + (hasVoice(l) ? '«' + voiceName(l) + '»' : 'ندارد')
   const reset = async () => {
-    if (!(await confirm({ title: 'همه آمار پاک شود؟', text: 'کارنامه، کارت‌ها، آرتیکل‌ها و آمار اشتباه‌ها پاک می‌شوند. متن‌های خودت و تنظیمات می‌مانند.', yes: 'پاک کن' }))) return
+    if (!(await confirm({ title: 'همه آمار پاک شود؟', text: 'کارنامه، کارت‌ها، آرتیکل‌ها و آمار اشتباه‌ها پاک می‌شوند. کلمه‌های خودت و تنظیمات می‌مانند.', yes: 'پاک کن' }))) return
     st.resetAll(); app.P = app.C = app.A = null; emit(); toast('پاک شد')
   }
   return (
@@ -62,9 +62,10 @@ function Settings() {
             <RangeSlider label="سرعت خواندن" theme={dark} color={pen} min={50} max={120} step={10} value={Math.round(S.settings.rate * 100)}
               onChange={(n: number) => { S.settings.rate = n / 100; st.save(); emit() }} />
           </div>
-          <Switch label="خواندن خودکار جمله بعد" description="جمله بعدی خودش پخش می‌شود" theme={dark} color={pen} checked={S.settings.auto !== false}
+          <Switch label="خواندن خودکار کلمه بعد" description="کلمه بعدی خودش پخش می‌شود" theme={dark} color={pen} checked={S.settings.auto !== false}
             onChange={(on: boolean) => { S.settings.auto = on; st.save(); emit() }} />
-          <p className="m-0 opacity-80">درس‌های آماده با صدای طبیعی ضبط‌شده خوانده می‌شوند. متن‌های خودت با صدای این دستگاه: {v('de')}، {v('en')}.</p>
+          <p className="m-0 opacity-80">درس‌های آماده با صدای طبیعی ضبط‌شده خوانده می‌شوند. کلمه‌های خودت با صدای طبیعی داخل گوشی، اگر دانلودش کرده باشی، وگرنه با صدای این دستگاه: {v('de')}، {v('en')}.</p>
+          <NaturalVoice langs={['de', 'en']} remove />
           <VoiceTip langs={['de', 'en']} intro={false} />
         </div>
         <GlassDialogFooter stack>

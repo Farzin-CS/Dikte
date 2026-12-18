@@ -1,7 +1,9 @@
 // Reading German and English aloud.
 // Built-in lessons play recorded clips of a natural voice (Piper, see tools/make_voice.py).
-// Any other text, such as the learner's own texts, uses the best voice the device has.
+// Any other text, such as the learner's own texts, uses the same kind of natural voice made inside
+// the phone (neural.js) once the learner has downloaded it, and otherwise the best voice the device has.
 import { voiceKey } from './voicekey.js';
+import { neuralUrl, voiceState } from './neural.js';
 import RECORDED from './voice-index.json';
 
 const recorded = new Set(RECORDED);
@@ -52,8 +54,14 @@ async function clipUrl(key) {
   return blobs.get(key);
 }
 
+let turn = 0; // a newer say() or stop() makes an older one give up before it plays
+
 async function playClip(key, rate) {
-  audio.src = await clipUrl(key);
+  return playUrl(await clipUrl(key), rate);
+}
+
+function playUrl(url, rate) {
+  audio.src = url;
   audio.playbackRate = rate;
   audio.preservesPitch = true;
   return new Promise((res, rej) => {
@@ -70,6 +78,7 @@ export function setRate(rate) {
 }
 
 export function stop() {
+  turn++;
   try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
   if (audio) { audio.pause(); if (done) { done(); done = null; } }
 }
@@ -88,14 +97,22 @@ function speakDevice(text, lang, rate) {
 }
 
 /**
- * Read text aloud. Resolves with 'audio' (recorded voice), 'tts' (device voice)
+ * Read text aloud. Resolves with 'audio' (recorded or in-phone natural voice), 'tts' (device voice)
  * or 'none' (no voice for this language on the device).
  */
 export async function say(text, lang = 'de', rate = 1) {
   stop();
+  const my = turn;
   const key = voiceKey(lang, text);
   if (audio && recorded.has(key)) {
-    try { return await playClip(key, rate); } catch (e) { /* fall back to the device voice */ }
+    try { return await playClip(key, rate); } catch (e) { /* fall back */ }
+  }
+  if (audio && voiceState(lang) === 'ready') {
+    try {
+      const url = await neuralUrl(lang, text.trim());
+      if (my !== turn) return 'audio';
+      return await playUrl(url, rate);
+    } catch (e) { if (my !== turn) return 'audio'; }
   }
   return speakDevice(text, lang, rate);
 }
