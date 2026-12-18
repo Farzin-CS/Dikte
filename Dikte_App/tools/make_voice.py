@@ -11,7 +11,10 @@ Needs piper-tts and ffmpeg.
 import json, subprocess, sys, tempfile, wave
 from pathlib import Path
 
-from piper import PiperVoice, SynthesisConfig
+try:
+    from piper_tts import PiperVoice, SynthesisConfig
+except ImportError:
+    from piper import PiperVoice, SynthesisConfig
 
 VOICES = {'de': 'de_DE-thorsten-high', 'en': 'en_US-ljspeech-high'}
 # A little slower than normal speech, for dictation; the app's speed setting changes it further.
