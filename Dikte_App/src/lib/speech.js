@@ -64,6 +64,11 @@ async function playClip(key, rate) {
   });
 }
 
+/** Change the speed of the clip that is playing, at once. The device voice keeps its speed until it ends. */
+export function setRate(rate) {
+  if (audio && !audio.paused) audio.playbackRate = rate;
+}
+
 export function stop() {
   try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
   if (audio) { audio.pause(); if (done) { done(); done = null; } }
