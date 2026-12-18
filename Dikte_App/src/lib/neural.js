@@ -28,16 +28,22 @@ export async function voiceSize(lang) {
   } catch (e) { return 0 }
 }
 
-async function fetchOk(url) {
-  const res = await fetch(url, { cache: 'no-store' })
+async function fetchOkRaw(url, signal) {
+  const res = await fetch(url, { cache: 'no-store', signal })
   if (!res.ok) throw new Error(res.status + ' ' + url)
   return res
 }
 
 /** Download the voice for a language and keep it on the device. */
+const stops = {}
+/* stop a download in progress; engine files already saved are kept for next time */
+export function cancelDownload(lang) { stops[lang]?.abort() }
+
 export async function downloadVoice(lang) {
   if (voiceState(lang) !== 'none') return
   state[lang] = 'loading'; progress[lang] = 0; tell()
+  const ctl = new AbortController(); stops[lang] = ctl
+  const fetchOk = (u) => fetchOkRaw(u, ctl.signal)
   try {
     try { await navigator.storage?.persist?.() } catch (e) { /* the browser may say no */ }
     const c = await caches.open(CACHE)
@@ -59,7 +65,7 @@ export async function downloadVoice(lang) {
   } catch (e) {
     state[lang] = 'none'
     throw e
-  } finally { delete progress[lang]; tell() }
+  } finally { delete progress[lang]; delete stops[lang]; tell() }
 }
 
 /** Remove the voice for a language from the device. The engine stays while any voice is kept. */

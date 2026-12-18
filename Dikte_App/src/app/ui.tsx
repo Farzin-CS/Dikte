@@ -2,7 +2,7 @@
 // coloured nouns, the grade stamp, the red-pen correction and the special-letter keys.
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import { say, stop, hasVoice, voiceIsPlain } from '../lib/speech.js'
-import { canDownload, downloadVoice, onVoiceChange, removeVoice, voiceProgress, voiceSize, voiceState } from '../lib/neural.js'
+import { canDownload, cancelDownload, downloadVoice, onVoiceChange, removeVoice, voiceProgress, voiceSize, voiceState } from '../lib/neural.js'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import { LANGS } from '../lib/lessons.js'
 import { S, app, emit } from './state'
@@ -100,7 +100,10 @@ export function NaturalVoice({ langs = [app.lang], remove = false, fallback = nu
   if (!shown.length) return <>{fallback}</>
   const get = async (l: string) => {
     try { await downloadVoice(l); toast('صدای طبیعی ' + (LANGS as any)[l].name + ' آماده است') }
-    catch (e) { console.warn('voice download', e); toast('دانلود کامل نشد. اینترنت را بررسی کن و دوباره بزن.') }
+    catch (e: any) {
+      if (e?.name === 'AbortError') { toast('دانلود لغو شد'); return }
+      console.warn('voice download', e); toast('دانلود کامل نشد. اینترنت را بررسی کن و دوباره بزن.')
+    }
   }
   return (
     <div className="grid gap-2">
@@ -117,7 +120,10 @@ export function NaturalVoice({ langs = [app.lang], remove = false, fallback = nu
           const pc = Math.round(voiceProgress(l) * 100)
           return (
             <div key={l} className="note !m-0" role="status">
-              دانلود صدای طبیعی {name}… {fa(pc)}٪
+              <div className="flex items-center justify-between gap-3">
+                <span>دانلود صدای طبیعی {name}… {fa(pc)}٪</span>
+                <Btn size="sm" className="bg-paper text-ink" onClick={() => cancelDownload(l)}>لغو</Btn>
+              </div>
               <div className="meter" aria-hidden="true"><span style={{ width: pc + '%' }} /></div>
             </div>
           )
