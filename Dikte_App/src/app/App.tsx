@@ -10,7 +10,7 @@ import { LANGS } from '../lib/lessons.js'
 import { hasVoice, stop, voiceName } from '../lib/speech.js'
 import { S, app, emit, useTick, ROUTES, setLang, type Lang, type Route } from './state'
 import { ConfirmDialog, confirm } from './confirm'
-import { Icon, fa, VoiceTip } from './ui'
+import { Icon, fa, VoiceTip, NaturalVoice } from './ui'
 import Home from './screens/Home'
 import Dictation from './screens/Dictation'
 import Cards from './screens/Cards'
@@ -64,7 +64,8 @@ function Settings() {
           </div>
           <Switch label="خواندن خودکار جمله بعد" description="جمله بعدی خودش پخش می‌شود" theme={dark} color={pen} checked={S.settings.auto !== false}
             onChange={(on: boolean) => { S.settings.auto = on; st.save(); emit() }} />
-          <p className="m-0 opacity-80">درس‌های آماده با صدای طبیعی ضبط‌شده خوانده می‌شوند. متن‌های خودت با صدای این دستگاه: {v('de')}، {v('en')}.</p>
+          <p className="m-0 opacity-80">درس‌های آماده با صدای طبیعی ضبط‌شده خوانده می‌شوند. متن‌های خودت با صدای طبیعی داخل گوشی، اگر دانلودش کرده باشی، وگرنه با صدای این دستگاه: {v('de')}، {v('en')}.</p>
+          <NaturalVoice langs={['de', 'en']} remove />
           <VoiceTip langs={['de', 'en']} intro={false} />
         </div>
         <GlassDialogFooter stack>

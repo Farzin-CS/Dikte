@@ -1,6 +1,6 @@
 {
   "name": "dikte-app",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "description": "German and English spelling practice for Persian speakers: dictation with red-pen correction, word cards with Persian meanings, and German article drills.",
   "type": "module",
   "private": true,
@@ -29,8 +29,10 @@
     "vite": "^8.4.4"
   },
   "dependencies": {
+    "@diffusionstudio/piper-wasm": "^1.0.0",
     "@ui-sdk/core": "0.1.0-beta.13",
     "@ui-sdk/react": "0.1.0-beta.13",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

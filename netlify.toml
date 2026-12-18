@@ -2,7 +2,7 @@
 # Netlify builds it there with Vite and publishes Dikte_App/dist.
 [build]
   base = "Dikte_App"
-  command = "npm ci && npm run build"
+  command = "npm ci && npm run build && node tools/get-voices.mjs dist"
   publish = "dist"
 
 [build.environment]

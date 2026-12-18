@@ -6,12 +6,14 @@ import { toast } from '@/components/liquid-glass/glass-toast'
 import * as st from '../../lib/store.js'
 import { check, grade } from '../../lib/check.js'
 import { LANGS, LEVELS, LESSONS, wordsOf } from '../../lib/lessons.js'
-import { say, stop, setRate } from '../../lib/speech.js'
+import { say, stop, setRate, hasRecording } from '../../lib/speech.js'
+import { warmVoice, voiceState } from '../../lib/neural.js'
 import { S, app, emit, go, allSources, source, pickId, setPick, markPractice, type Source } from '../state'
-import { Dots, FixBox, Icon, KeyBar, Medal, Stamp, Tips, WordChips, fa, headFor, Btn, VoiceTip } from '../ui'
+import { Dots, FixBox, Icon, KeyBar, Medal, Stamp, Tips, WordChips, fa, headFor, Btn, VoiceTip, NaturalVoice } from '../ui'
 
 export function startSession(src: Source | { t: string; id: string; s: string[]; w?: any[] }, kind: 'dict' | 'review' = 'dict') {
   stop()
+  if (src.s.some((x) => !hasRecording(app.lang, x))) warmVoice(app.lang)
   app.P = { sid: Date.now(), lang: app.lang, title: src.t, id: src.id, kind, s: src.s, w: (src as any).w || [], i: 0, phase: 'listen', ans: [], res: [], noVoice: false, saved: false, auto: true }
   go('practice')
 }
@@ -145,7 +147,7 @@ function Session({ P }: { P: any }) {
           <b>این دستگاه صدای {(LANGS as any)[P.lang].name} ندارد.</b> بهتر است یک نفر {unit} را بلند بخواند. اگر تنها هستی، {unit} را چند ثانیه نشان می‌دهیم.
           <div className="mt-2"><Btn size="sm" className="bg-paper text-ink" onClick={showFlash}>نشان بده</Btn></div>
           <span className="flash lat" dir="ltr" aria-live="polite" style={{ opacity: flash ? 1 : 0 }}>{flash}</span>
-          <VoiceTip langs={[P.lang]} always intro={false} />
+          {voiceState(P.lang) !== 'ready' && <NaturalVoice langs={[P.lang]} fallback={<VoiceTip langs={[P.lang]} always intro={false} />} />}
         </div>
       )}
       {P.phase === 'listen' ? (

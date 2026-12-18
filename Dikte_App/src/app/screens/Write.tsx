@@ -9,7 +9,7 @@ import { LANGS } from '../../lib/lessons.js'
 import { S, app, emit, pickId, setPick, source } from '../state'
 import { confirm } from '../confirm'
 import { startSession } from './Dictation'
-import { Icon, fa, Btn, VoiceTip } from '../ui'
+import { Icon, fa, Btn, VoiceTip, NaturalVoice } from '../ui'
 
 export default function Write() {
   const [name, setName] = useState('')
@@ -58,7 +58,7 @@ export default function Write() {
             placeholder={app.lang === 'de' ? 'Schreib hier deinen Text…' : 'Type or paste your text here…'} spellCheck={false} />
           <h3 className="h3">پیش‌نمایش</h3>
           <div className="hl" dir="ltr" lang={app.lang}>{ss.length ? preview : <p className="empty" dir="rtl">متنی نوشته نشده.</p>}</div>
-          <VoiceTip />
+          <NaturalVoice fallback={<VoiceTip />} />
           <p className="kbd mt-2">{fa(ss.length)} جمله · {fa(hard)} جای سخت (قرمز){app.lang === 'de' ? '، مثل ä ö ü ß و ie' : '، مثل حرف بی‌صدا و حرف دوتایی'}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} disabled={!ss.length} onClick={() => save(true)}>ذخیره و تمرین</Btn>
