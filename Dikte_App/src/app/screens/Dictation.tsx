@@ -145,7 +145,7 @@ function Session({ P }: { P: any }) {
           <b>این دستگاه صدای {(LANGS as any)[P.lang].name} ندارد.</b> بهتر است یک نفر {unit} را بلند بخواند. اگر تنها هستی، {unit} را چند ثانیه نشان می‌دهیم.
           <div className="mt-2"><Btn size="sm" className="bg-paper text-ink" onClick={showFlash}>نشان بده</Btn></div>
           <span className="flash lat" dir="ltr" aria-live="polite" style={{ opacity: flash ? 1 : 0 }}>{flash}</span>
-          <VoiceTip lang={P.lang} always />
+          <VoiceTip langs={[P.lang]} always intro={false} />
         </div>
       )}
       {P.phase === 'listen' ? (

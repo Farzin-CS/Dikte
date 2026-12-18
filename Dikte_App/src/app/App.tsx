@@ -64,9 +64,8 @@ function Settings() {
           </div>
           <Switch label="خواندن خودکار جمله بعد" description="جمله بعدی خودش پخش می‌شود" theme={dark} color={pen} checked={S.settings.auto !== false}
             onChange={(on: boolean) => { S.settings.auto = on; st.save(); emit() }} />
-          <p className="m-0 opacity-80">درس‌های آماده با صدای طبیعی ضبط‌شده خوانده می‌شوند، حتی بدون اینترنت. متن‌های خودت با صدای این دستگاه: {v('de')}، {v('en')}.</p>
-          <VoiceTip lang="de" />
-          <VoiceTip lang="en" />
+          <p className="m-0 opacity-80">درس‌های آماده با صدای طبیعی ضبط‌شده خوانده می‌شوند. متن‌های خودت با صدای این دستگاه: {v('de')}، {v('en')}.</p>
+          <VoiceTip langs={['de', 'en']} intro={false} />
         </div>
         <GlassDialogFooter stack>
           {installEvt && <GlassDialogClose variant="solid" onClick={async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; emit() }}>نصب دیکته روی دستگاه</GlassDialogClose>}

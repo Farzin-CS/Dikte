@@ -30,7 +30,7 @@ Every word in the lessons has its Persian meaning, and German nouns come with th
 - **Liquid Glass interface.** The header, the bottom bar, tabs, menus, dialogs, sliders, switches and notices are [Liquid Glass](https://liquidglass.onemorethink.dev/docs) components. Buttons inside the page are plain CSS in the same shape, because WebGL glass in scrolling content misdrew on some Android phones. On devices without WebGL2 each glass component draws as a plain frosted panel instead.
 - **Offline and installable.** Fonts and files are stored on the device, and it installs like an app. Light and dark themes, with reduced-motion support.
 
-Dikte uses the device's own German or English voice. If the device has none for that language, Dikte shows the sentence for 3 seconds instead.
+Built-in lessons play recorded clips of a natural voice, made with [Piper](https://github.com/rhasspy/piper) (German: Thorsten, English: LJSpeech) by `Dikte_App/tools/make_voice.py` and the `Record lesson voice` GitHub Actions job. Your own texts use the most natural voice the device has, and Dikte shows how to install a better one. If the device has no voice for that language, Dikte shows the sentence for 3 seconds instead.
 
 ## Usage
 
@@ -75,7 +75,7 @@ On Netlify, the `netlify.toml` at the repository root builds `Dikte_App` with `n
 |---|---|
 | `Dikte_App/index.html` | The page Vite builds from |
 | `Dikte_App/src/app/` | `App.tsx` (header, bottom bar, settings), `state.ts`, `ui.tsx`, `confirm.tsx` and `screens/` (Today, Dictation, Cards, Articles, My own text, Progress) |
-| `Dikte_App/src/lib/` | `check.js` (marking engine), `lessons.js`, `store.js` (local storage, Leitner boxes, streak), `speech.js` |
+| `Dikte_App/src/lib/` | `check.js` (marking engine), `lessons.js`, `store.js` (local storage, Leitner boxes, streak), `speech.js`, `voicekey.js` |
 | `Dikte_App/src/components/liquid-glass/` | Liquid Glass components, copied unchanged with their license |
 | `Dikte_App/src/styles.css` | Colours, fonts and the notebook styles |
 | `Dikte_App/public/` | Fonts, icons, `manifest.json` and `sw.js` (service worker for offline use) |
@@ -88,4 +88,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Work on a `feature/...` or `fix/...` bra
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Font licenses are in `Dikte_App/public/assets/fonts/`. Liquid Glass is by Bilal Gürsen under the MIT license, in `Dikte_App/src/components/liquid-glass/LICENSE`. React and React DOM are MIT, and UI SDK (`@ui-sdk/react`, `@ui-sdk/core`), which the glass components are built on, is Apache-2.0.
+MIT. See [LICENSE](LICENSE). Font licenses are in `Dikte_App/public/assets/fonts/`. Liquid Glass is by Bilal Gürsen under the MIT license, in `Dikte_App/src/components/liquid-glass/LICENSE`. React and React DOM are MIT, and UI SDK (`@ui-sdk/react`, `@ui-sdk/core`), which the glass components are built on, is Apache-2.0. The lesson clips in `Dikte_App/public/audio/` come from Piper voices trained on the Thorsten-Voice dataset (CC0) and the LJ Speech dataset (public domain).
