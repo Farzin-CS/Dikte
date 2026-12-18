@@ -1,7 +1,7 @@
 // Today: one clear "do this now" card and the streak. Everything else has its own page.
 import * as st from '../../lib/store.js'
-import { wordsOf, LANGS } from '../../lib/lessons.js'
-import { S, app, go, pickId, source, doneToday } from '../state'
+import { LANGS } from '../../lib/lessons.js'
+import { S, app, go, pickId, source, doneToday, allWords, myWords } from '../state'
 import { startSession, startReview } from './Dictation'
 import { fa, Icon, Btn } from '../ui'
 
@@ -11,10 +11,10 @@ function steps(): Step[] {
   const L = source(pickId())
   const lname = LANGS[app.lang].name
   const due = st.boxDue(app.lang).length
-  const cardsDue = wordsOf(app.lang).filter((w: any) => st.cardDue(w.key)).length
+  const cardsDue = allWords(app.lang).filter((w: any) => w.fa && st.cardDue(w.key)).length
   const list: Step[] = [{
-    key: 'dict', done: doneToday(['dict', 'review']), kicker: 'دیکته ' + lname, title: L.t,
-    why: fa(L.s.length) + ' جمله می‌شنوی و می‌نویسی. بعد هر غلط را با خودکار قرمز می‌بینی.',
+    key: 'dict', done: doneToday(['dict', 'review']), kicker: 'دیکته ' + lname + (L.kind === 'text' ? ' · کلمه‌های من' : ''), title: L.t,
+    why: fa(L.s.length) + ' کلمه را یکی‌یکی می‌شنوی و می‌نویسی. بعد هر غلط را با خودکار قرمز می‌بینی.',
     btn: 'شروع دیکته', run: () => startSession(L),
   }]
   if (due) list.push({
@@ -43,6 +43,7 @@ export default function Home() {
   const days = new Set(S.days)
   const practiced = days.has(st.today())
   const names = ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش']
+  const mine = myWords(app.lang)
   const week = Array.from({ length: 7 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); return { iso: st.today(d), n: names[d.getDay()], today: k === 6 } })
 
   return (
@@ -68,6 +69,14 @@ export default function Home() {
             </>
           )}
         </div>
+      </section>
+
+      <section className="card" aria-labelledby="mineTitle">
+        <h2 id="mineTitle">کلمه‌های خودم</h2>
+        <p className="sub">{mine.length
+          ? fa(mine.length) + ' کلمه ' + LANGS[app.lang].name + ' از خودت داری. دیکته، کارت‌ها' + (app.lang === 'de' ? ' و تمرین آرتیکل' : '') + ' اول سراغ همین‌ها می‌روند.'
+          : 'کلمه‌هایی که سر کلاس یا در کتاب یاد می‌گیری را اضافه کن. دیکته، کارت‌ها' + (app.lang === 'de' ? ' و تمرین آرتیکل' : '') + ' اول سراغ همین‌ها می‌روند.'}</p>
+        <Btn size="lg" className={mine.length ? 'bg-page text-ink' : 'bg-pen text-on-pen'} icon={Icon.plus} onClick={() => go('write')}>{mine.length ? 'کلمه‌های تازه' : 'اضافه کردن کلمه‌های خودم'}</Btn>
       </section>
 
       <section className="card" aria-labelledby="streakTitle">

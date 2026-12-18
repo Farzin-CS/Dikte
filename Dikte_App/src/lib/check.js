@@ -214,15 +214,19 @@ export function splitSentences(text) {
     .filter(Boolean);
 }
 
-// German noun endings that tell the article. Only rules with few exceptions.
-const ART_RULES = [
-  [/ung$/, 'die'], [/heit$/, 'die'], [/keit$/, 'die'], [/schaft$/, 'die'], [/ion$/, 'die'], [/tät$/, 'die'],
-  [/chen$/, 'das'], [/lein$/, 'das'], [/um$/, 'das'],
-  [/ling$/, 'der'], [/ismus$/, 'der'],
+// German noun endings that tell the article. sure: almost no exceptions; the rest hold for most nouns.
+export const ART_RULES = [
+  [/ung$/, 'die', 1, 'die Übung'], [/heit$/, 'die', 1, 'die Gesundheit'], [/keit$/, 'die', 1, 'die Möglichkeit'],
+  [/schaft$/, 'die', 1, 'die Freundschaft'], [/ion$/, 'die', 1, 'die Information'], [/tät$/, 'die', 1, 'die Universität'],
+  [/chen$/, 'das', 1, 'das Mädchen'], [/lein$/, 'das', 1, 'das Büchlein'], [/um$/, 'das', 1, 'das Studium'],
+  [/ling$/, 'der', 1, 'der Frühling'], [/ismus$/, 'der', 1, 'der Tourismus'],
+  [/ei$/, 'die', 0, 'die Bäckerei'], [/ik$/, 'die', 0, 'die Musik'], [/ur$/, 'die', 0, 'die Natur'],
+  [/ment$/, 'das', 0, 'das Dokument'], [/o$/, 'das', 0, 'das Auto'], [/e$/, 'die', 0, 'die Lampe'],
 ];
+export const ruleEnd = (re) => '-' + re.source.replace('$', '');
 export function articleRule(noun) {
   const n = noun.toLowerCase();
-  for (const [re, a] of ART_RULES) if (re.test(n)) return { a, end: '-' + re.source.replace('$', '') };
+  for (const [re, a, sure] of ART_RULES) if (re.test(n)) return { a, end: ruleEnd(re), sure: !!sure };
   return null;
 }
 

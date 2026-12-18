@@ -1,11 +1,12 @@
 // Small pieces every screen uses: Persian digits, Latin words inside Persian text,
 // coloured nouns, the grade stamp, the red-pen correction and the special-letter keys.
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
-import { say, hasVoice, voiceIsPlain } from '../lib/speech.js'
+import { say, stop, hasVoice, voiceIsPlain } from '../lib/speech.js'
 import { canDownload, downloadVoice, onVoiceChange, removeVoice, voiceProgress, voiceSize, voiceState } from '../lib/neural.js'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import { LANGS } from '../lib/lessons.js'
-import { S, app } from './state'
+import { S, app, emit } from './state'
+import { confirm } from './confirm'
 
 export const fa = (n: number | string) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d]).replace('.', '٫')
 export const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b }
@@ -76,7 +77,7 @@ export function VoiceTip({ langs = [app.lang], always = false, intro = true }: {
     : /Android/.test(ua)
       ? <>در اندروید معمولاً: تنظیمات ‹ سیستم ‹ زبان‌ها ‹ خروجی متن به گفتار ‹ موتور <bdi>Google</bdi> ‹ نصب داده صوتی ‹ {native}، و صدای با کیفیت بالا را نصب کن.</>
       : <>در کامپیوتر، مرورگر <bdi>Edge</bdi> یا <bdi>Chrome</bdi> صدای طبیعی‌تری دارد.</>
-  return <p className="note">{intro && 'متن‌های خودت با صدای خود دستگاه خوانده می‌شوند. '}برای صدای {name} بهتر: {where}</p>
+  return <p className="note">{intro && 'کلمه‌های خودت با صدای خود دستگاه خوانده می‌شوند. '}برای صدای {name} بهتر: {where}</p>
 }
 
 /**
@@ -108,7 +109,7 @@ export function NaturalVoice({ langs = [app.lang], remove = false, fallback = nu
         const st = voiceState(l)
         if (st === 'ready') return (
           <p key={l} className="note !m-0 flex items-center justify-between gap-3">
-            <span>صدای طبیعی {name} روی این گوشی است و متن‌های خودت را هم با آن می‌خواند.</span>
+            <span>صدای طبیعی {name} روی این گوشی است و کلمه‌های خودت را هم با آن می‌خواند.</span>
             {remove && <Btn size="sm" className="bg-paper text-ink" onClick={() => removeVoice(l)}>حذف</Btn>}
           </p>
         )
@@ -123,7 +124,7 @@ export function NaturalVoice({ langs = [app.lang], remove = false, fallback = nu
         }
         return (
           <div key={l} className="note !m-0 grid gap-2">
-            <span>متن‌های خودت را هم با صدای طبیعی {name} بشنو. یک بار دانلود می‌شود (حدود {fa(size[l])} مگابایت) و بعد بدون اینترنت هم کار می‌کند.</span>
+            <span>کلمه‌های خودت را هم با صدای طبیعی {name} بشنو. یک بار دانلود می‌شود (حدود {fa(size[l])} مگابایت) و بعد بدون اینترنت هم کار می‌کند.</span>
             <Btn size="md" className="bg-pen text-on-pen justify-self-start" icon={Icon.download} iconPosition="start" onClick={() => get(l)}>دانلود صدای طبیعی {name}</Btn>
           </div>
         )
@@ -136,6 +137,15 @@ export function NaturalVoice({ langs = [app.lang], remove = false, fallback = nu
 export const SayButton = ({ text, lang, label = 'گوش کن' }: { text: string; lang?: string; label?: string }) => (
   <Btn size="md" className="bg-page text-pen w-10 !px-0" aria-label={label} icon={Icon.sound} onClick={() => speak(text, lang)} />
 )
+
+/** Leave a practice before its end. Asks first when answers would be lost. */
+export function ExitBtn({ busy, onExit }: { busy: boolean; onExit: () => void }) {
+  const run = async () => {
+    if (busy && !(await confirm({ title: 'تمرین را می‌بندی؟', text: 'جواب‌های همین دور ذخیره نمی‌شوند. هر وقت خواستی دوباره شروع کن.', yes: 'بستن' }))) return
+    stop(); onExit(); emit()
+  }
+  return <Btn size="md" className="bg-page text-ink w-10 !px-0" aria-label="بستن تمرین" icon={Icon.x} onClick={run} />
+}
 
 export const Dots = ({ n, i, res, done }: { n: number; i: number; res: any[]; done?: boolean }) => (
   <div className="dots" aria-hidden="true">

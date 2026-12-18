@@ -2,8 +2,7 @@
 // Any change calls emit(), and every screen that uses useTick() draws again.
 import { useSyncExternalStore } from 'react'
 import * as st from '../lib/store.js'
-import { LESSONS } from '../lib/lessons.js'
-import { LANGS } from '../lib/lessons.js'
+import { LESSONS, LANGS, wordsOf } from '../lib/lessons.js'
 import { stop } from '../lib/speech.js'
 import { toast } from '@/components/liquid-glass/glass-toast'
 
@@ -33,16 +32,59 @@ export const app = {
 }
 
 const pickKey = () => 'dikte-pick-' + app.lang
-export const pickId = () => localStorage.getItem(pickKey()) || app.lang + '1'
+const myLists = () => S.texts.filter((t: any) => t.lang === app.lang)
+/* the list to practise: the one picked last, else my newest list, else the first lesson */
+export const pickId = () => localStorage.getItem(pickKey()) || (myLists()[0] || {}).id || app.lang + '1'
 export const setPick = (id: string) => { try { localStorage.setItem(pickKey(), id) } catch { /* blocked */ } emit() }
 
+/* A word list to practise. s: what is read aloud and written, one word each (German nouns with
+   their article, "der Tisch"); w: the same words with meaning, article and plural. */
 export type Source = { id: string; t: string; s: string[]; w: any[]; lv?: number; kind: 'lesson' | 'text' }
 export const lessonsOf = (): any[] => LESSONS.filter((l: any) => l.lang === app.lang)
+
+/* "der Tisch = میز" per line (or comma separated) into words. The article and meaning are optional. */
+export function parseWords(text: string, lang: Lang) {
+  const out: { w: string; a?: string; fa?: string; full: string }[] = []
+  const seen = new Set<string>()
+  for (const line of String(text || '').split(/\n+/)) {
+    const parts = line.includes('=') ? [line] : line.split(/[,;،؛]+/)
+    for (const raw of parts) {
+      const [left, ...rest] = raw.split('=')
+      let w = left.replace(/\s+/g, ' ').replace(/^[\s.!?"'«»()-]+|[\s.!?"'«»()]+$/g, '')
+      const fa = rest.join('=').trim()
+      let a = ''
+      const m = lang === 'de' ? w.match(/^(der|die|das)\s+(\S.*)$/i) : null
+      if (m) { a = m[1].toLowerCase(); w = m[2].charAt(0).toUpperCase() + m[2].slice(1) }
+      if (!/\p{L}/u.test(w)) continue
+      const full = a ? a + ' ' + w : w
+      if (seen.has(full)) continue
+      seen.add(full)
+      out.push({ w, ...(a && { a }), ...(fa && { fa }), full })
+    }
+  }
+  return out
+}
+/* the words of one of my lists; lists saved before word lists held sentences, so take their words */
+function wordsOfText(t: any, lang: string) {
+  const list = t.w || parseWords([...new Set<string>(t.s.join(' ').split(/\s+/))].filter((x: string) => x.replace(/[^\p{L}]/gu, '').length > 1).join('\n'), lang as Lang)
+  return list.map((e: any) => { const full = e.a ? e.a + ' ' + e.w : e.w; return { ...e, full, key: lang + ':' + full, lesson: t.id, ex: '' } })
+}
+/* all my own words in this language, newest list first */
+export function myWords(lang: string = app.lang) {
+  const seen = new Set<string>()
+  return S.texts.filter((t: any) => t.lang === lang).flatMap((t: any) => wordsOfText(t, lang)).filter((e: any) => !seen.has(e.key) && !!seen.add(e.key))
+}
+/* my words first, then the lessons' */
+export function allWords(lang: string = app.lang) {
+  const mine = myWords(lang)
+  const keys = new Set(mine.map((e: any) => e.key))
+  return [...mine, ...wordsOf(lang).filter((e: any) => !keys.has(e.key))]
+}
 export const allSources = (): Source[] => [
-  ...lessonsOf().map((l: any) => ({ ...l, kind: 'lesson' as const })),
-  ...S.texts.filter((t: any) => t.lang === app.lang).map((t: any) => ({ ...t, kind: 'text' as const, w: [] })),
+  ...myLists().map((t: any) => { const w = wordsOfText(t, app.lang); return { id: t.id, t: t.t, kind: 'text' as const, w, s: w.map((e: any) => e.full) } }),
+  ...lessonsOf().map((l: any) => { const w = wordsOf(app.lang, l.id); return { id: l.id, t: l.t, lv: l.lv, kind: 'lesson' as const, w, s: w.map((e: any) => e.full) } }),
 ]
-export const source = (id: string): Source => allSources().find((x) => x.id === id) || { ...lessonsOf()[0], kind: 'lesson' }
+export const source = (id: string): Source => { const all = allSources(); return all.find((x) => x.id === id) || all.find((x) => x.kind === 'lesson')! }
 
 export function go(r: Route) {
   stop()

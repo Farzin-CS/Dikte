@@ -14,12 +14,12 @@ const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); retur
 const fresh = () => ({
   v: 3,
   settings: { theme: 'auto', rate: 1, lang: 'de' },
-  texts: [],        // my own texts: {id, t, s:[sentences], lang, created}
+  texts: [],        // my word lists: {id, t, w:[{w, a, fa}], lang, created} (older ones: s:[sentences])
   sessions: [],     // history: {id, date, lang, kind: dict|review|cards|art, title, lost, grade, items}
   mist: { de: {}, en: {} },  // mistake counts per kind (see CATS in check.js)
   box: [],          // misspelled words to write again: {w, i, lang, b, due}
   cards: {},        // flashcards: key -> {b, due}
-  arts: {},         // article answers: key -> {ok, bad}
+  arts: {},         // article answers: key -> {ok, bad, b, due}
   days: [],
   learned: 0,
   migrated: false,
@@ -115,16 +115,18 @@ export function cardResult(key, ok) {
   c.due = addDays(BOX_DAYS[c.b] || 1);
 }
 
-/* articles */
+/* articles: right answers move a noun up a box, so it comes back later; a wrong one brings it back tomorrow */
 export function artResult(key, ok) {
-  const a = S.arts[key] || (S.arts[key] = { ok: 0, bad: 0 });
-  if (ok) a.ok++; else a.bad++;
+  const a = S.arts[key] || (S.arts[key] = { ok: 0, bad: 0, b: 0 });
+  if (ok) { a.ok++; a.b = Math.min((a.b || 0) + 1, BOX_DAYS.length - 1); a.due = addDays(BOX_DAYS[a.b]); }
+  else { a.bad++; a.b = 0; a.due = addDays(1); }
 }
+export const artDue = (key) => { const a = S.arts[key]; return !a || !a.due || a.due <= today(); };
 
-/* my texts */
-export function addText(t, sentences, lang) {
+/* my word lists */
+export function addText(t, words, lang) {
   const id = 'u' + Date.now().toString(36);
-  S.texts.unshift({ id, t: t || 'متن من', s: sentences, lang, created: today() });
+  S.texts.unshift({ id, t: t || 'کلمه‌های من', w: words.map(({ w, a, fa }) => ({ w, ...(a && { a }), ...(fa && { fa }) })), lang, created: today() });
   save();
   return id;
 }

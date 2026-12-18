@@ -1,28 +1,31 @@
 // German articles: pick der, die or das for a noun; the right one shows in its colour and is read aloud.
+// My own nouns come first, and each noun comes back on a schedule: tomorrow if missed, later each time it is right.
 import { useEffect } from 'react'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import * as st from '../../lib/store.js'
-import { articleRule, gradeOf } from '../../lib/check.js'
-import { ART_NAME, wordsOf } from '../../lib/lessons.js'
+import { ART_RULES, articleRule, gradeOf, ruleEnd } from '../../lib/check.js'
+import { ART_NAME } from '../../lib/lessons.js'
 import { stop } from '../../lib/speech.js'
-import { S, app, emit, go, markPractice, setLang } from '../state'
-import { ART_COLOR, Dots, Icon, Lat, Medal, Noun, SayButton, Stamp, WordChips, fa, headFor, shuffle, speak, Btn } from '../ui'
+import { S, app, emit, go, markPractice, setLang, allWords, myWords } from '../state'
+import { ART_COLOR, Dots, ExitBtn, Icon, Lat, Medal, Noun, SayButton, Stamp, WordChips, fa, headFor, shuffle, speak, Btn } from '../ui'
 
-const RULES: [string, string, string][] = [
-  ['-ung', 'die', 'die Übung'], ['-heit', 'die', 'die Gesundheit'], ['-keit', 'die', 'die Möglichkeit'], ['-schaft', 'die', 'die Freundschaft'],
-  ['-ion', 'die', 'die Information'], ['-tät', 'die', 'die Universität'], ['-chen', 'das', 'das Mädchen'], ['-lein', 'das', 'das Büchlein'],
-  ['-um', 'das', 'das Studium'], ['-ling', 'der', 'der Frühling'], ['-ismus', 'der', 'der Tourismus'],
-]
-const nounPool = () => wordsOf('de').filter((w: any) => w.a)
+const RULES = ART_RULES.map(([re, a, sure, ex]: any) => ({ end: ruleEnd(re), a, sure, ex }))
+const nounPool = () => allWords('de').filter((w: any) => w.a)
+const myNouns = () => myWords('de').filter((w: any) => w.a)
 const hardNouns = () => nounPool().filter((w: any) => (S.arts[w.key] || {}).bad > 0)
 
-function startArts(hard: boolean) {
+type Pick = 'all' | 'hard' | 'mine'
+function startArts(which: Pick | boolean) {
   stop()
+  const hard = which === true || which === 'hard'
+  const mine = new Set(myNouns().map((w: any) => w.key))
   const score = (w: any) => { const a = S.arts[w.key]; return a ? a.bad - a.ok : 0.5 }
-  let list = hard ? hardNouns() : nounPool()
-  list = shuffle(shuffle(list).sort((x: any, y: any) => score(y) - score(x)).slice(0, 10))
+  // due nouns first, my own before the lessons', then the ones missed most
+  const rank = (w: any) => (st.artDue(w.key) ? 0 : 2) + (mine.has(w.key) ? 0 : 1)
+  let list = hard ? hardNouns() : which === 'mine' ? myNouns() : nounPool()
+  list = shuffle(shuffle(list).sort((x: any, y: any) => rank(x) - rank(y) || score(y) - score(x)).slice(0, 10))
   if (!list.length) { toast('اسمی پیدا نشد'); return }
-  app.A = { sid: Date.now(), list, i: 0, phase: 'ask', res: [], saved: false, hard }
+  app.A = { sid: Date.now(), list, i: 0, phase: 'ask', res: [], saved: false, hard, which }
   emit()
   setTimeout(() => { if (app.A?.phase === 'ask') speak(app.A.list[0].w, 'de') }, 400)
 }
@@ -68,7 +71,10 @@ function Side() {
       <section className="card">
         <h2>قاعده‌های آخر کلمه</h2>
         <p className="sub">این پایان‌ها تقریباً همیشه همین آرتیکل را دارند.</p>
-        <div className="rules">{RULES.map(([end, a, ex]) => <div key={end} className={'rule ' + ART_COLOR[a]}><b dir="ltr" lang="de">{end}</b><Lat lang="de">{a}</Lat><small dir="ltr" lang="de">{ex}</small></div>)}</div>
+        <div className="rules">{RULES.filter((r) => r.sure).map((r) => <div key={r.end} className={'rule ' + ART_COLOR[r.a]}><b dir="ltr" lang="de">{r.end}</b><Lat lang="de">{r.a}</Lat><small dir="ltr" lang="de">{r.ex}</small></div>)}</div>
+        <h3 className="h3">معمولاً، با چند استثنا</h3>
+        <div className="rules">{RULES.filter((r) => !r.sure).map((r) => <div key={r.end} className={'rule ' + ART_COLOR[r.a]}><b dir="ltr" lang="de">{r.end}</b><Lat lang="de">{r.a}</Lat><small dir="ltr" lang="de">{r.ex}</small></div>)}</div>
+        <p className="sub mt-3">آدم‌ها و حیوان‌های نر بیشتر <Lat lang="de">der</Lat> هستند و ماده‌ها <Lat lang="de">die</Lat>. روزها، ماه‌ها و فصل‌ها همیشه <Lat lang="de">der</Lat> هستند.</p>
       </section>
       <section className="card">
         <h2>اسم‌های سخت من</h2>
@@ -83,19 +89,23 @@ function Setup() {
   const seen = pool.filter((w: any) => S.arts[w.key])
   const right = seen.reduce((a: number, w: any) => a + S.arts[w.key].ok, 0), all = seen.reduce((a: number, w: any) => a + S.arts[w.key].ok + S.arts[w.key].bad, 0)
   const hard = hardNouns().length
+  const mine = myNouns().length
+  const due = pool.filter((w: any) => st.artDue(w.key)).length
   return (
     <>
       <h1 className="disp text-[clamp(26px,5vw,36px)] leading-[48px]">هر اسم را با آرتیکلش حفظ کن</h1>
       <p className="sub">یک اسم می‌بینی و صدایش را می‌شنوی. درست را انتخاب کن: <Lat lang="de">der</Lat> یا <Lat lang="de">die</Lat> یا <Lat lang="de">das</Lat>. جواب درست را با رنگش می‌بینی و بلند می‌شنوی تا در ذهنت بماند.</p>
       <div className="cstats">
-        <div><b>{fa(pool.length)}</b><small>اسم در درس‌ها</small></div>
+        <div><b>{fa(due)}</b><small>اسم برای امروز</small></div>
         <div><b>{all ? fa(Math.round(right / all * 100)) + '٪' : '–'}</b><small>جواب درست تا حالا</small></div>
         <div><b>{fa(hard)}</b><small>اسم سخت</small></div>
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startArts(false)}>شروع ۱۰ اسم</Btn>
-        {hard > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startArts(true)}>فقط اسم‌های سخت من</Btn>}
+        <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startArts('all')}>شروع ۱۰ اسم</Btn>
+        {mine > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startArts('mine')}>فقط اسم‌های خودم ({fa(mine)})</Btn>}
+        {hard > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startArts('hard')}>فقط اسم‌های سخت من</Btn>}
       </div>
+      <p className="kbd mt-3">{mine ? 'اسم‌هایی که خودت اضافه کرده‌ای اول می‌آیند. ' : 'اسم‌های خودت را با آرتیکل در «کلمه‌های من» اضافه کن تا اینجا اول بیایند. '}اسمی که درست بزنی دیرتر برمی‌گردد و اسمی که غلط بزنی فردا دوباره می‌آید.</p>
     </>
   )
 }
@@ -140,7 +150,8 @@ function Ask({ A }: { A: any }) {
           <div className={'aafter ' + (r.ok ? 'ok' : 'bad')} role="status">
             <b>{r.ok ? 'درست است!' : <>آرتیکل درست <Lat lang="de">{w.a}</Lat> است.</>}</b>
             {w.p && <p>جمع: <Lat lang="de">{w.p}</Lat> (جمع همه اسم‌ها <Lat lang="de">die</Lat> است)</p>}
-            {rule ? <p>قاعده: اسم‌هایی که به <Lat lang="de">{String(rule.end)}</Lat> ختم می‌شوند همیشه <Lat lang="de">{String(rule.a)}</Lat> هستند.</p>
+            {rule && rule.a === w.a ? <p>قاعده: اسم‌هایی که به <Lat lang="de">{String(rule.end)}</Lat> ختم می‌شوند {rule.sure ? 'همیشه' : 'معمولاً'} <Lat lang="de">{String(rule.a)}</Lat> هستند.</p>
+              : rule ? <p>استثنا: بیشتر اسم‌هایی که به <Lat lang="de">{String(rule.end)}</Lat> ختم می‌شوند <Lat lang="de">{String(rule.a)}</Lat> هستند، ولی این یکی <Lat lang="de">{w.a}</Lat> است. با رنگش حفظش کن: <Noun w={w} /></p>
               : !r.ok && <p>این اسم قاعده ساده‌ای ندارد. با رنگش حفظش کن: <Noun w={w} /></p>}
           </div>
           <div className="mt-5 flex justify-center">
@@ -165,8 +176,8 @@ function Result({ A }: { A: any }) {
       <Medal m={A.milestone} />
       {miss.length > 0 && <div className="mb-5 flex justify-center"><WordChips list={miss} lang="de" /></div>}
       <div className="flex flex-wrap justify-center gap-3">
-        <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startArts(false)}>۱۰ اسم دیگر</Btn>
-        {miss.length > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startArts(true)}>فقط اسم‌های سخت</Btn>}
+        <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startArts(A.which === 'mine' ? 'mine' : 'all')}>۱۰ اسم دیگر</Btn>
+        {miss.length > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startArts('hard')}>فقط اسم‌های سخت</Btn>}
         <Btn size="lg" className="bg-page text-ink" icon={Icon.home} onClick={() => go('home')}>امروز</Btn>
       </div>
     </div>
@@ -189,7 +200,10 @@ export default function Articles() {
       <section className="paper"><div className="margin" /><div className="in">
         {A && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-[20px]">{A.hard ? 'اسم‌های سخت' : 'آرتیکل‌ها'}</h1>
+            <div className="flex min-w-0 items-center gap-3">
+              <ExitBtn busy={A.phase !== 'done' && A.res.length > 0} onExit={() => { app.A = null }} />
+              <h1 className="min-w-0 text-[20px]">{A.hard ? 'اسم‌های سخت' : A.which === 'mine' ? 'اسم‌های خودم' : 'آرتیکل‌ها'}</h1>
+            </div>
             <Dots n={A.list.length} i={A.i} res={A.res} done={A.phase === 'done'} />
           </div>
         )}
