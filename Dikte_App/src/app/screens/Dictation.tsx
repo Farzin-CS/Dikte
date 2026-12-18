@@ -8,7 +8,7 @@ import { check, grade } from '../../lib/check.js'
 import { LANGS, LEVELS, LESSONS, wordsOf } from '../../lib/lessons.js'
 import { say, stop } from '../../lib/speech.js'
 import { S, app, emit, go, allSources, source, pickId, setPick, markPractice, type Source } from '../state'
-import { Dots, FixBox, Icon, KeyBar, Medal, Stamp, Tips, WordChips, fa, headFor, Btn } from '../ui'
+import { Dots, FixBox, Icon, KeyBar, Medal, Stamp, Tips, WordChips, fa, headFor, Btn, VoiceTip } from '../ui'
 
 export function startSession(src: Source | { t: string; id: string; s: string[]; w?: any[] }, kind: 'dict' | 'review' = 'dict') {
   stop()
@@ -145,6 +145,7 @@ function Session({ P }: { P: any }) {
           <b>این دستگاه صدای {(LANGS as any)[P.lang].name} ندارد.</b> بهتر است یک نفر {unit} را بلند بخواند. اگر تنها هستی، {unit} را چند ثانیه نشان می‌دهیم.
           <div className="mt-2"><Btn size="sm" className="bg-paper text-ink" onClick={showFlash}>نشان بده</Btn></div>
           <span className="flash lat" dir="ltr" aria-live="polite" style={{ opacity: flash ? 1 : 0 }}>{flash}</span>
+          <VoiceTip lang={P.lang} always />
         </div>
       )}
       {P.phase === 'listen' ? (

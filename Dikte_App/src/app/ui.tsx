@@ -1,7 +1,8 @@
 // Small pieces every screen uses: Persian digits, Latin words inside Persian text,
 // coloured nouns, the grade stamp, the red-pen correction and the special-letter keys.
 import type { ComponentProps, ReactNode } from 'react'
-import { say } from '../lib/speech.js'
+import { say, hasVoice, voiceIsPlain } from '../lib/speech.js'
+import { LANGS } from '../lib/lessons.js'
 import { S, app } from './state'
 
 export const fa = (n: number | string) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d]).replace('.', '٫')
@@ -59,6 +60,19 @@ export const Icon = {
   trash: <I d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
   arrow: <I d="M19 12H5M11 6l-6 6 6 6" />,
   download: <I d="M12 4v12M6 10l6 6 6-6M5 20h14" />,
+}
+
+/** How to get a better device voice, for texts that have no recording. Shows only when the device voice is missing or plain, unless always is set. */
+export function VoiceTip({ lang = app.lang, always = false }: { lang?: string; always?: boolean }) {
+  if (!always && hasVoice(lang) && !voiceIsPlain(lang)) return null
+  const L = (LANGS as any)[lang]
+  const ua = navigator.userAgent
+  const where = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+    ? <>در آیفون: تنظیمات ‹ دسترس‌پذیری ‹ محتوای گفتاری ‹ صداها ‹ <bdi lang={lang}>{L.native}</bdi>، و یک صدای <bdi>Enhanced</bdi> یا <bdi>Premium</bdi> را دانلود کن.</>
+    : /Android/.test(ua)
+      ? <>در اندروید معمولاً: تنظیمات ‹ سیستم ‹ زبان‌ها ‹ خروجی متن به گفتار ‹ موتور <bdi>Google</bdi> ‹ نصب داده صوتی ‹ <bdi lang={lang}>{L.native}</bdi>، و صدای با کیفیت بالا را نصب کن.</>
+      : <>در کامپیوتر، مرورگر <bdi>Edge</bdi> یا <bdi>Chrome</bdi> صدای طبیعی‌تری دارد.</>
+  return <p className="note">برای متن‌های خودت صدای خود دستگاه خوانده می‌شود. برای صدای {L.name} بهتر: {where}</p>
 }
 
 /** Listen to a word or sentence. */

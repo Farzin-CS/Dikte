@@ -1,0 +1,52 @@
+# Records the built-in lessons with natural Piper voices and commits the MP3 files.
+# Runs when the lessons or the recording tools change, or by hand.
+name: Record lesson voice
+
+on:
+  push:
+    branches: ['claude/**', main]
+    paths:
+      - Dikte_App/src/lib/lessons.js
+      - Dikte_App/src/lib/voicekey.js
+      - Dikte_App/tools/**
+      - .github/workflows/voice.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voice-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Dikte_App
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Piper
+        run: python -m pip install piper-tts==1.9.2
+      - name: Download voices
+        run: python -m piper.download_voices --data-dir "$RUNNER_TEMP/voices" de_DE-thorsten-high en_US-ljspeech-high
+      - name: Record
+        run: |
+          node tools/voice-list.mjs > "$RUNNER_TEMP/list.jsonl"
+          python tools/make_voice.py "$RUNNER_TEMP/list.jsonl" "$RUNNER_TEMP/voices"
+          du -sh public/audio
+      - name: Commit
+        run: |
+          git add public/audio src/lib/voice-index.json
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Record lesson voice with Piper"
+          git push
