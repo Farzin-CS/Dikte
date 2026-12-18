@@ -99,7 +99,7 @@ export function NaturalVoice({ langs = [app.lang], remove = false, fallback = nu
   if (!shown.length) return <>{fallback}</>
   const get = async (l: string) => {
     try { await downloadVoice(l); toast('صدای طبیعی ' + (LANGS as any)[l].name + ' آماده است') }
-    catch (e: any) { toast('دانلود کامل نشد. اینترنت را بررسی کن و دوباره بزن. [' + (e?.name || '') + ' ' + (e?.message || e) + ']') }
+    catch (e) { console.warn('voice download', e); toast('دانلود کامل نشد. اینترنت را بررسی کن و دوباره بزن.') }
   }
   return (
     <div className="grid gap-2">
