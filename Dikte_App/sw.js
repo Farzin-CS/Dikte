@@ -1,6 +1,6 @@
 // Dikte service worker: keeps the whole app on the device so it works offline.
 // Bump VERSION whenever a cached file changes.
-const VERSION = 'dikte-v3.0.0';
+const VERSION = 'dikte-v3.1.1';
 const FILES = [
   './',
   'index.html',

@@ -51,11 +51,13 @@ Smooth and alive, never in the way.
 - Article drill: the right article pops into its slot in its colour; a wrong button shakes once.
 - Grade: a red stamp drops in with a spring.
 - Progress chart: the line draws itself.
+- Liquid Glass: the language switch and the bottom bar are clear frosted glass that stays still. Buttons inside screens keep the CSS look: screens slide in and are redrawn, and glass under them was misdrawn on Android. Without WebGL2 the CSS look above stays, so every glass host must still look right without it.
 - `prefers-reduced-motion: reduce` turns all of it off. Keep that rule last in the CSS.
 
 ## Never do
 - Never show the dictation sentence while the learner is writing (except the 3-second fallback when the device has no voice for that language).
 - Never teach a German noun without its article.
+- Never edit the files in `glass/liquid-glass/`; change settings in `glass/mount.tsx` and rebuild.
 - No CDN files at run time (no Tailwind CDN, no Google Fonts link).
 - No Arabic ي or ك in texts; use Persian ی and ک.
 - No fake numbers. Every stat on screen comes from the learner's own practice.

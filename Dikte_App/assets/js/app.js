@@ -670,3 +670,10 @@ if (location.hash !== '#' + route) history.replaceState(null, '', '#' + route);
 render();
 if (S.migrated && !localStorage.getItem('dikte-v3-hello')) { localStorage.setItem('dikte-v3-hello', '1'); setTimeout(() => toast('دیکته حالا برای املای آلمانی و انگلیسی است. زنجیره و کارنامه‌ات سر جایش است.'), 600); }
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* Liquid Glass: loaded only where WebGL2 exists; everywhere else the plain CSS look stays. */
+function hasWebGL2() { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } }
+if (hasWebGL2()) {
+  const loadGlass = () => import('../vendor/glass.js').catch(() => {});
+  if ('requestIdleCallback' in window) requestIdleCallback(loadGlass, { timeout: 1500 }); else setTimeout(loadGlass, 300);
+}
