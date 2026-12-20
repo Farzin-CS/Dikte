@@ -9,7 +9,7 @@ import { hasVoice, stop, voiceName } from '../lib/speech.js'
 import { S, app, emit, useTick, ROUTES, setLang, type Lang, type Route } from './state'
 import { ConfirmDialog, confirm } from './confirm'
 import { Icon, fa, VoiceTip, NaturalVoice } from './ui'
-import { Seg, Slider, Toggle, Nav, Backdrop, LookPicker } from './kit'
+import { Seg, Slider, Toggle, Nav } from './kit'
 import Home from './screens/Home'
 import Dictation from './screens/Dictation'
 import Cards from './screens/Cards'
@@ -102,7 +102,6 @@ export default function App() {
 
   return (
     <>
-      <Backdrop />
       <header className="mx-auto flex max-w-5xl items-center gap-3 px-4 pt-4 pb-2">
         <a href="#home" className="disp text-[30px] text-pen no-underline" aria-label="دیکته، صفحه امروز">دیکته</a>
         <span className="flex items-center gap-1 rounded-full bg-paper px-3 py-1 text-[14px] font-bold text-red shadow-sm" aria-label={n ? 'زنجیره ' + fa(n) + ' روزه' : 'زنجیره هنوز شروع نشده'}>
@@ -123,7 +122,6 @@ export default function App() {
           glass={<GlassTabs size="lg" className="dock" highlightClassName="bg-[color-mix(in_srgb,var(--pen)_16%,var(--paper))]" aria-label="بخش‌ها" value={dockValue} onValueChange={toRoute}
             options={DOCK.map((d) => ({ value: d.value, icon: d.icon, 'aria-label': d.label, label: <span className="hidden min-[520px]:inline">{d.label}</span> }))} />} />
       </nav>
-      <LookPicker />
       <GlassToaster side="top" align="center" />
       <ConfirmDialog />
     </>
