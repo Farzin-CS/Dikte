@@ -79,7 +79,7 @@ On Netlify, the `netlify.toml` at the repository root builds `Dikte_App` with `n
 | `Dikte_App/src/lib/` | `check.js` (marking engine), `lessons.js`, `store.js` (local storage, Leitner boxes, streak), `speech.js`, `neural.js` and `neural.worker.js` (in-phone voice), `voicekey.js` |
 | `Dikte_App/src/components/liquid-glass/` | Liquid Glass components, copied unchanged with their license |
 | `Dikte_App/src/components/react-bits/` | React Bits components for Android; `src/app/kit.tsx` picks the set per device |
-| `Dikte_App/src/styles.css` | Colours, fonts and the notebook styles |
+| `Dikte_App/src/styles.css` | Colours, fonts and the page styles |
 | `Dikte_App/public/` | Fonts, icons, `manifest.json` and `sw.js` (service worker for offline use) |
 | `Dikte_App/tests/` | Node tests |
 | `Dikte_App/DESIGN.md` | Colours, fonts, motion and the "never do" list |
