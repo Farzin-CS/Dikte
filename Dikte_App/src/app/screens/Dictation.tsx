@@ -1,8 +1,6 @@
 // Dictation: pick a word list, hear one word at a time, write it, see the red-pen correction, get a grade.
 // German nouns are read and written with their article (der Tisch), so spelling and article are learnt together.
 import { useEffect, useRef, useState } from 'react'
-import { GlassTabs } from '@/components/liquid-glass'
-import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import * as st from '../../lib/store.js'
 import { check, grade } from '../../lib/check.js'
@@ -10,6 +8,7 @@ import { LANGS, LEVELS } from '../../lib/lessons.js'
 import { say, stop, setRate, hasRecording } from '../../lib/speech.js'
 import { warmVoice, voiceState } from '../../lib/neural.js'
 import { S, app, emit, go, allSources, allWords, source, pickId, setPick, markPractice, type Source } from '../state'
+import { Seg, Pick, Title } from '../kit'
 import { Dots, ExitBtn, FixBox, Icon, KeyBar, Medal, Stamp, Tips, WordChips, fa, headFor, Btn, VoiceTip, NaturalVoice } from '../ui'
 
 export function startSession(src: Source | { t: string; id: string; s: string[]; w?: any[] }, kind: 'dict' | 'review' = 'dict') {
@@ -47,9 +46,9 @@ function Setup() {
       <div className="margin" />
       <div className="in">
         <p className="kicker">دیکته {LANGS[app.lang].name}</p>
-        <h1 id="dTitle" className="disp text-[clamp(28px,5vw,40px)] leading-[48px]">{L.t}</h1>
+        <h1 id="dTitle" className="disp text-[clamp(28px,5vw,40px)] leading-[48px]"><Title key={L.id} text={L.t} /></h1>
         <p className="sub">{L.kind === 'lesson' ? 'سطح ' + LEVELS[L.lv as 1] : 'کلمه‌های خودم'} · {fa(L.s.length)} کلمه · هر کلمه را می‌شنوی و می‌نویسی{app.lang === 'de' ? '. اسم‌ها را با آرتیکلشان بنویس' : ''}</p>
-        <div className="max-w-md"><GlassSelect label="فهرست کلمه‌ها" options={opts} value={L.id} onValueChange={(v: string | null) => { setPeek(false); setPick(v || '') }} /></div>
+        <Pick label="فهرست کلمه‌ها" options={opts} value={L.id} onValueChange={(v: string | null) => { setPeek(false); setPick(v || '') }} />
         {peek ? <div className="mt-4"><WordChips list={L.w} lang={app.lang} /></div> : null}
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startSession(L)}>شروع دیکته</Btn>
@@ -129,7 +128,7 @@ function Session({ P }: { P: any }) {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Btn size="xl" className="bg-pen text-on-pen w-16 !px-0" aria-label={'پخش ' + unit} icon={Icon.play} onClick={play} />
         <div className={'wave' + (playing ? ' on' : '')} aria-hidden="true">{Array.from({ length: 12 }, (_, k) => <i key={k} />)}</div>
-        <GlassTabs size="sm" aria-label="سرعت خواندن" value={S.settings.rate >= 0.85 ? '1' : '0.7'}
+        <Seg size="sm" aria-label="سرعت خواندن" value={S.settings.rate >= 0.85 ? '1' : '0.7'}
           options={[{ value: '0.7', label: 'آرام' }, { value: '1', label: 'عادی' }]}
           onValueChange={(v: string | null) => { S.settings.rate = Number(v || 1); setRate(S.settings.rate); st.save(); emit() }} />
         <span className="kbd">{unit} {fa(P.i + 1)} از {fa(P.s.length)}</span>

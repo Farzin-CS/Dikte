@@ -7,6 +7,7 @@ import { ART_RULES, articleRule, gradeOf, ruleEnd } from '../../lib/check.js'
 import { ART_NAME } from '../../lib/lessons.js'
 import { stop } from '../../lib/speech.js'
 import { S, app, emit, go, markPractice, setLang, allWords, myWords } from '../state'
+import { Num } from '../kit'
 import { ART_COLOR, Dots, ExitBtn, Icon, Lat, Medal, Noun, SayButton, Stamp, WordChips, fa, headFor, shuffle, speak, Btn } from '../ui'
 
 const RULES = ART_RULES.map(([re, a, sure, ex]: any) => ({ end: ruleEnd(re), a, sure, ex }))
@@ -96,9 +97,9 @@ function Setup() {
       <h1 className="disp text-[clamp(26px,5vw,36px)] leading-[48px]">هر اسم را با آرتیکلش حفظ کن</h1>
       <p className="sub">یک اسم می‌بینی و صدایش را می‌شنوی. درست را انتخاب کن: <Lat lang="de">der</Lat> یا <Lat lang="de">die</Lat> یا <Lat lang="de">das</Lat>. جواب درست را با رنگش می‌بینی و بلند می‌شنوی تا در ذهنت بماند.</p>
       <div className="cstats">
-        <div><b>{fa(due)}</b><small>اسم برای امروز</small></div>
+        <div><b><Num n={due} /></b><small>اسم برای امروز</small></div>
         <div><b>{all ? fa(Math.round(right / all * 100)) + '٪' : '–'}</b><small>جواب درست تا حالا</small></div>
-        <div><b>{fa(hard)}</b><small>اسم سخت</small></div>
+        <div><b><Num n={hard} /></b><small>اسم سخت</small></div>
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
         <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startArts('all')}>شروع ۱۰ اسم</Btn>

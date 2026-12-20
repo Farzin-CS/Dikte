@@ -3,14 +3,13 @@ import { useEffect, useState } from 'react'
 import { GlassTabs } from '@/components/liquid-glass'
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
 import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
-import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
-import { Switch } from '@/components/liquid-glass/controls/Switch'
 import * as st from '../lib/store.js'
 import { LANGS } from '../lib/lessons.js'
 import { hasVoice, stop, voiceName } from '../lib/speech.js'
 import { S, app, emit, useTick, ROUTES, setLang, type Lang, type Route } from './state'
 import { ConfirmDialog, confirm } from './confirm'
 import { Icon, fa, VoiceTip, NaturalVoice } from './ui'
+import { Seg, Slider, Toggle, Nav, Backdrop, LookPicker } from './kit'
 import Home from './screens/Home'
 import Dictation from './screens/Dictation'
 import Cards from './screens/Cards'
@@ -40,8 +39,6 @@ let installEvt: any = null
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; emit() })
 
 function Settings() {
-  const dark = isDark() ? 'dark' : 'light'
-  const pen = dark === 'dark' ? '#8ea2ff' : '#2340c4'
   const v = (l: Lang) => LANGS[l].name + ' ' + (hasVoice(l) ? '«' + voiceName(l) + '»' : 'ندارد')
   const reset = async () => {
     if (!(await confirm({ title: 'همه آمار پاک شود؟', text: 'کارنامه، کارت‌ها، آرتیکل‌ها و آمار اشتباه‌ها پاک می‌شوند. کلمه‌های خودت و تنظیمات می‌مانند.', yes: 'پاک کن' }))) return
@@ -55,14 +52,12 @@ function Settings() {
         <div className="grid gap-5 text-[15px]">
           <div className="grid gap-2">
             <span className="font-semibold">ظاهر</span>
-            <GlassTabs aria-label="ظاهر" value={S.settings.theme} onValueChange={(t: string) => { S.settings.theme = t; st.save(); applyTheme(); emit() }}
+            <Seg aria-label="ظاهر" value={S.settings.theme} onValueChange={(t: string) => { S.settings.theme = t; st.save(); applyTheme(); emit() }}
               options={[{ value: 'auto', label: 'خودکار' }, { value: 'light', label: 'روشن' }, { value: 'dark', label: 'تیره' }]} />
           </div>
-          <div dir="ltr" className="grid">
-            <RangeSlider label="سرعت خواندن" theme={dark} color={pen} min={50} max={120} step={10} value={Math.round(S.settings.rate * 100)}
-              onChange={(n: number) => { S.settings.rate = n / 100; st.save(); emit() }} />
-          </div>
-          <Switch label="خواندن خودکار کلمه بعد" description="کلمه بعدی خودش پخش می‌شود" theme={dark} color={pen} checked={S.settings.auto !== false}
+          <Slider label="سرعت خواندن" min={50} max={120} step={10} value={Math.round(S.settings.rate * 100)} format={(n) => fa(n) + '٪'}
+            onChange={(n: number) => { S.settings.rate = n / 100; st.save(); emit() }} />
+          <Toggle label="خواندن خودکار کلمه بعد" description="کلمه بعدی خودش پخش می‌شود" checked={S.settings.auto !== false}
             onChange={(on: boolean) => { S.settings.auto = on; st.save(); emit() }} />
           <p className="m-0 opacity-80">درس‌های آماده با صدای طبیعی ضبط‌شده خوانده می‌شوند. کلمه‌های خودت با صدای طبیعی داخل گوشی، اگر دانلودش کرده باشی، وگرنه با صدای این دستگاه: {v('de')}، {v('en')}.</p>
           <NaturalVoice langs={['de', 'en']} remove />
@@ -103,16 +98,18 @@ export default function App() {
   const Screen = SCREENS[app.route]
   const n = st.streak()
   const dockValue = app.route === 'write' ? 'practice' : app.route
+  const toRoute = (r: Route) => { stop(); if (location.hash !== '#' + r) history.pushState(null, '', '#' + r); app.route = r; emit(); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) }
 
   return (
     <>
+      <Backdrop />
       <header className="mx-auto flex max-w-5xl items-center gap-3 px-4 pt-4 pb-2">
         <a href="#home" className="disp text-[30px] text-pen no-underline" aria-label="دیکته، صفحه امروز">دیکته</a>
         <span className="flex items-center gap-1 rounded-full bg-paper px-3 py-1 text-[14px] font-bold text-red shadow-sm" aria-label={n ? 'زنجیره ' + fa(n) + ' روزه' : 'زنجیره هنوز شروع نشده'}>
           {Icon.flame}<span className="hidden min-[400px]:inline">{n ? fa(n) + ' روز' : 'شروع کن'}</span><span className="min-[400px]:hidden">{fa(n)}</span>
         </span>
         <div className="ms-auto flex items-center gap-3">
-          <GlassTabs size="md" aria-label="زبان تمرین" value={app.lang} onValueChange={(l: Lang) => setLang(l)}
+          <Seg size="md" aria-label="زبان تمرین" value={app.lang} onValueChange={(l: Lang) => setLang(l)}
             options={[{ value: 'de', label: <span lang="de">DE</span>, 'aria-label': 'آلمانی' }, { value: 'en', label: <span lang="en">EN</span>, 'aria-label': 'انگلیسی' }]} />
           <Settings />
         </div>
@@ -122,9 +119,11 @@ export default function App() {
       </main>
       <div className="dockfade" aria-hidden="true" />
       <nav className="fixed inset-x-0 bottom-0 z-20 flex justify-center px-3 pb-[max(14px,env(safe-area-inset-bottom))]" aria-label="بخش‌ها">
-        <GlassTabs size="lg" className="dock" highlightClassName="bg-[color-mix(in_srgb,var(--pen)_16%,var(--paper))]" aria-label="بخش‌ها" value={dockValue} onValueChange={(r: Route) => { stop(); if (location.hash !== '#' + r) history.pushState(null, '', '#' + r); app.route = r; emit(); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) }}
-          options={DOCK.map((d) => ({ value: d.value, icon: d.icon, 'aria-label': d.label, label: <span className="hidden min-[520px]:inline">{d.label}</span> }))} />
+        <Nav items={DOCK} value={dockValue} onValueChange={toRoute}
+          glass={<GlassTabs size="lg" className="dock" highlightClassName="bg-[color-mix(in_srgb,var(--pen)_16%,var(--paper))]" aria-label="بخش‌ها" value={dockValue} onValueChange={toRoute}
+            options={DOCK.map((d) => ({ value: d.value, icon: d.icon, 'aria-label': d.label, label: <span className="hidden min-[520px]:inline">{d.label}</span> }))} />} />
       </nav>
+      <LookPicker />
       <GlassToaster side="top" align="center" />
       <ConfirmDialog />
     </>

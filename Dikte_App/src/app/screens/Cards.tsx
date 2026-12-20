@@ -1,13 +1,12 @@
 // Word cards: see a word and recall its meaning, or see the meaning and write the word.
 import { useEffect, useRef } from 'react'
-import { GlassTabs } from '@/components/liquid-glass'
-import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import * as st from '../../lib/store.js'
 import { check, gradeOf } from '../../lib/check.js'
 import { LANGS } from '../../lib/lessons.js'
 import { stop } from '../../lib/speech.js'
 import { app, emit, go, allSources, allWords, source, markPractice } from '../state'
+import { Seg, Pick, Num } from '../kit'
 import { Dots, ExitBtn, FixBox, Icon, KeyBar, Lat, Medal, Noun, SayButton, Stamp, Tips, WordChips, fa, headFor, shuffle, speak, Btn } from '../ui'
 
 /* words with a meaning: one list, or all of them with my own first */
@@ -70,16 +69,16 @@ function Setup() {
         <h1 id="cTitle" className="disp text-[clamp(26px,5vw,36px)] leading-[48px]">معنی کلمه‌ها را با کارت یاد بگیر</h1>
         <p className="sub">هر کارت یک کلمه {LANGS[app.lang].name} است{app.lang === 'de' ? ' با آرتیکلش' : ''}. کارتی که بلد باشی دیرتر برمی‌گردد و کارتی که بلد نباشی فردا دوباره می‌آید.</p>
         <div className="cstats">
-          <div><b>{fa(due)}</b><small>کارت امروز</small></div>
-          <div><b>{fa(known)}</b><small>کارت محکم</small></div>
-          <div><b>{fa(p.length)}</b><small>همه کارت‌ها</small></div>
+          <div><b><Num n={due} /></b><small>کارت امروز</small></div>
+          <div><b><Num n={known} /></b><small>کارت محکم</small></div>
+          <div><b><Num n={p.length} /></b><small>همه کارت‌ها</small></div>
         </div>
         <h3 className="h3">چطور تمرین کنی؟</h3>
-        <GlassTabs aria-label="نوع تمرین" value={app.cMode} onValueChange={(v: 'mean' | 'write') => { app.cMode = v; emit() }}
+        <Seg aria-label="نوع تمرین" value={app.cMode} onValueChange={(v: 'mean' | 'write') => { app.cMode = v; emit() }}
           options={[{ value: 'mean', label: 'معنی را بگو', icon: Icon.eye }, { value: 'write', label: 'کلمه را بنویس', icon: Icon.pen }]} />
         <p className="kbd mt-2">{app.cMode === 'mean' ? 'کلمه را می‌بینی و می‌شنوی، معنی‌اش را به یاد می‌آوری.' : 'معنی را می‌بینی و کلمه را می‌نویسی.'}</p>
         <h3 className="h3">از کدام فهرست؟</h3>
-        <div className="max-w-md"><GlassSelect label="فهرست" options={opts} value={app.cLesson || 'all'} onValueChange={(v: string | null) => { app.cLesson = !v || v === 'all' ? '' : v; emit() }} /></div>
+        <Pick label="فهرست" options={opts} value={app.cLesson || 'all'} onValueChange={(v: string | null) => { app.cLesson = !v || v === 'all' ? '' : v; emit() }} />
         <div className="mt-6 flex flex-wrap gap-3">
           <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startCards(false)}>{due ? 'شروع ' + fa(Math.min(12, due)) + ' کارت' : 'تمرین دوباره کارت‌ها'}</Btn>
           {due > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startCards(true)}>تمرین همه کارت‌ها</Btn>}
