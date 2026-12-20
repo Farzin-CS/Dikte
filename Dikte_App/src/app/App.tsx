@@ -39,7 +39,8 @@ let installEvt: any = null
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; emit() })
 
 function Settings() {
-  const v = (l: Lang) => LANGS[l].name + ' ' + (hasVoice(l) ? '«' + voiceName(l) + '»' : 'ندارد')
+  // a voice name is Latin text; <bdi dir="ltr"> keeps its brackets in place inside the Persian line
+  const v = (l: Lang) => <li key={l}>{LANGS[l].name}: {hasVoice(l) ? <bdi dir="ltr">{voiceName(l)}</bdi> : 'ندارد'}</li>
   const reset = async () => {
     if (!(await confirm({ title: 'همه آمار پاک شود؟', text: 'کارنامه، کارت‌ها، آرتیکل‌ها و آمار اشتباه‌ها پاک می‌شوند. کلمه‌های خودت و تنظیمات می‌مانند.', yes: 'پاک کن' }))) return
     st.resetAll(); app.P = app.C = app.A = null; emit(); toast('پاک شد')
@@ -48,8 +49,11 @@ function Settings() {
     <GlassDialog>
       <GlassDialogTrigger material="tinted" size="md" className="bg-paper text-ink w-10 !px-0" aria-label="تنظیمات" icon={Icon.gear} />
       <GlassDialogContent>
-        <GlassDialogTitle>تنظیمات</GlassDialogTitle>
-        <div className="grid gap-5 text-[15px]">
+        <div className="flex items-center justify-between gap-3">
+          <GlassDialogTitle>تنظیمات</GlassDialogTitle>
+          <GlassDialogClose aria-label="بستن" className="!h-10 !w-10 shrink-0 !px-0">{Icon.x}</GlassDialogClose>
+        </div>
+        <div className="-mx-1 grid min-h-0 flex-1 gap-5 overflow-y-auto overscroll-contain px-1 text-[15px]">
           <div className="grid gap-2">
             <span className="font-semibold">ظاهر</span>
             <Seg aria-label="ظاهر" value={S.settings.theme} onValueChange={(t: string) => { S.settings.theme = t; st.save(); applyTheme(); emit() }}
@@ -59,7 +63,10 @@ function Settings() {
             onChange={(n: number) => { S.settings.rate = n / 100; st.save(); emit() }} />
           <Toggle label="خواندن خودکار کلمه بعد" description="کلمه بعدی خودش پخش می‌شود" checked={S.settings.auto !== false}
             onChange={(on: boolean) => { S.settings.auto = on; st.save(); emit() }} />
-          <p className="m-0 opacity-80">درس‌های آماده با صدای طبیعی ضبط‌شده خوانده می‌شوند. کلمه‌های خودت با صدای طبیعی داخل گوشی، اگر دانلودش کرده باشی، وگرنه با صدای این دستگاه: {v('de')}، {v('en')}.</p>
+          <div className="m-0 grid gap-1 opacity-80">
+            <p className="m-0">درس‌های آماده با صدای طبیعی ضبط‌شده خوانده می‌شوند. کلمه‌های خودت با صدای طبیعی داخل گوشی، اگر دانلودش کرده باشی؛ وگرنه با صدای خود دستگاه:</p>
+            <ul className="m-0 grid gap-0.5 ps-5">{v('de')}{v('en')}</ul>
+          </div>
           <NaturalVoice langs={['de', 'en']} remove />
           <VoiceTip langs={['de', 'en']} intro={false} />
         </div>
