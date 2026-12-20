@@ -39,7 +39,6 @@ export default function Write() {
   return (
     <div className="grid gap-5">
       <section className="paper" aria-labelledby="wTitle">
-        <div className="margin" />
         <div className="in">
           <h1 id="wTitle" className="disp text-[clamp(26px,5vw,36px)] leading-[48px]">کلمه‌های {lname} خودت را اضافه کن</h1>
           <p className="sub">

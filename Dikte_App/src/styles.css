@@ -87,9 +87,8 @@ h1,h2,h3{line-height:1.2;font-weight:800}
 .paper{background:var(--paper);border-radius:24px;position:relative;overflow:hidden;
 box-shadow:0 1px 0 var(--line),0 18px 40px -22px var(--shadow);
 background-image:repeating-linear-gradient(to bottom,transparent 0 47px,var(--line) 47px 48px);background-position:0 30px}
-.paper .margin{position:absolute;inset-block:0;inset-inline-start:46px;width:2px;background:var(--red);opacity:.35}
-.paper .in{padding:30px 72px 30px 28px;position:relative}
-@media(max-width:600px){.paper .in{padding:24px 54px 24px 16px}.paper .margin{inset-inline-start:36px}}
+.paper .in{padding:30px 32px;position:relative}
+@media(max-width:600px){.paper .in{padding:24px 18px}}
 .card{background:var(--paper);border-radius:24px;padding:22px;box-shadow:0 18px 40px -26px var(--shadow)}
 .card h2{font-size:19px;margin-bottom:4px}
 .sub{color:var(--soft);font-size:14px;margin:0 0 14px}

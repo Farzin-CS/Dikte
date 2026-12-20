@@ -43,7 +43,6 @@ function Setup() {
   const mine = allSources().some((x) => x.kind === 'text')
   return (
     <section className="paper" aria-labelledby="dTitle">
-      <div className="margin" />
       <div className="in">
         <p className="kicker">دیکته {LANGS[app.lang].name}</p>
         <h1 id="dTitle" className="disp text-[clamp(28px,5vw,40px)] leading-[48px]"><Title key={L.id} text={L.t} /></h1>
@@ -174,7 +173,6 @@ export default function Dictation() {
   if (!P) return <Setup />
   return (
     <section className="paper" aria-labelledby="pTitle">
-      <div className="margin" />
       <div className="in">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">

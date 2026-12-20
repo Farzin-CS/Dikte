@@ -64,7 +64,6 @@ function Setup() {
   const opts = [{ value: 'all', label: 'همه کلمه‌ها' }, ...allSources().filter((x) => x.w.some((w: any) => w.fa)).map((x) => ({ value: x.id, label: (x.kind === 'text' ? 'کلمه‌های من · ' : '') + x.t }))]
   return (
     <section className="paper" aria-labelledby="cTitle">
-      <div className="margin" />
       <div className="in">
         <h1 id="cTitle" className="disp text-[clamp(26px,5vw,36px)] leading-[48px]">معنی کلمه‌ها را با کارت یاد بگیر</h1>
         <p className="sub">هر کارت یک کلمه {LANGS[app.lang].name} است{app.lang === 'de' ? ' با آرتیکلش' : ''}. کارتی که بلد باشی دیرتر برمی‌گردد و کارتی که بلد نباشی فردا دوباره می‌آید.</p>
@@ -198,7 +197,6 @@ export default function Cards() {
   if (!C) return <Setup />
   return (
     <section className={C.mode === 'write' || C.phase === 'done' ? 'paper' : ''} aria-labelledby="cTitle2">
-      {(C.mode === 'write' || C.phase === 'done') && <div className="margin" />}
       <div className={C.mode === 'write' || C.phase === 'done' ? 'in' : ''}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">

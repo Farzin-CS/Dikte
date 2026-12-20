@@ -50,7 +50,6 @@ export default function Home() {
   return (
     <div className="grid gap-5">
       <section className="paper" aria-labelledby="nowTitle">
-        <div className="margin" />
         <div className="in">
           {next ? (
             <>

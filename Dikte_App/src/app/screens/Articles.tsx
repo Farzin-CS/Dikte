@@ -188,7 +188,7 @@ function Result({ A }: { A: any }) {
 export default function Articles() {
   if (app.lang !== 'de') {
     return (
-      <section className="paper"><div className="margin" /><div className="in">
+      <section className="paper"><div className="in">
         <h1 className="disp text-[clamp(26px,5vw,36px)] leading-[48px]">آرتیکل فقط در آلمانی است</h1>
         <p className="sub">در انگلیسی همه اسم‌ها فقط <Lat lang="en">the</Lat> دارند. برای تمرین der، die و das زبان را آلمانی کن.</p>
         <Btn size="lg" className="bg-pen text-on-pen" onClick={() => setLang('de')}>رفتن به آلمانی</Btn>
@@ -198,7 +198,7 @@ export default function Articles() {
   const A = app.A
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <section className="paper"><div className="margin" /><div className="in">
+      <section className="paper"><div className="in">
         {A && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
