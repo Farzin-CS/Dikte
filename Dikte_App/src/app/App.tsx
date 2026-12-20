@@ -1,7 +1,7 @@
 // The app shell: header (streak, language, settings), the page in view, and the floating glass dock.
 import { useEffect, useState } from 'react'
 import { GlassTabs } from '@/components/liquid-glass'
-import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
 import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
 import * as st from '../lib/store.js'
 import { LANGS } from '../lib/lessons.js'
@@ -9,7 +9,7 @@ import { hasVoice, stop, voiceName } from '../lib/speech.js'
 import { S, app, emit, useTick, ROUTES, setLang, type Lang, type Route } from './state'
 import { ConfirmDialog, confirm } from './confirm'
 import { Icon, fa, VoiceTip, NaturalVoice } from './ui'
-import { Seg, Slider, Toggle, Nav } from './kit'
+import { Seg, Slider, Toggle, Nav, Hold } from './kit'
 import Home from './screens/Home'
 import Dictation from './screens/Dictation'
 import Cards from './screens/Cards'
@@ -43,8 +43,9 @@ function Settings() {
   const v = (l: Lang) => <li key={l}>{LANGS[l].name}: {hasVoice(l) ? <bdi dir="ltr">{voiceName(l)}</bdi> : 'ندارد'}</li>
   const reset = async () => {
     if (!(await confirm({ title: 'همه آمار پاک شود؟', text: 'کارنامه، کارت‌ها، آرتیکل‌ها و آمار اشتباه‌ها پاک می‌شوند. کلمه‌های خودت و تنظیمات می‌مانند.', yes: 'پاک کن' }))) return
-    st.resetAll(); app.P = app.C = app.A = null; emit(); toast('پاک شد')
+    clear()
   }
+  const clear = () => { st.resetAll(); app.P = app.C = app.A = null; emit(); toast('پاک شد') }
   return (
     <GlassDialog>
       <GlassDialogTrigger material="tinted" size="md" className="bg-paper text-ink w-10 !px-0" aria-label="تنظیمات" icon={Icon.gear} />
@@ -53,7 +54,9 @@ function Settings() {
           <GlassDialogTitle>تنظیمات</GlassDialogTitle>
           <GlassDialogClose aria-label="بستن" className="!h-10 !w-10 shrink-0 !px-0">{Icon.x}</GlassDialogClose>
         </div>
-        <div className="-mx-1 grid min-h-0 flex-1 gap-5 overflow-y-auto overscroll-contain px-1 text-[15px]">
+        {/* the scroll bar sits on the right, where Android puts it; the content inside stays right to left */}
+        <div dir="ltr" className="-mx-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-1 pb-2">
+        <div dir="rtl" className="grid gap-5 text-[15px]">
           <div className="grid gap-2">
             <span className="font-semibold">ظاهر</span>
             <Seg aria-label="ظاهر" value={S.settings.theme} onValueChange={(t: string) => { S.settings.theme = t; st.save(); applyTheme(); emit() }}
@@ -69,12 +72,16 @@ function Settings() {
           </div>
           <NaturalVoice langs={['de', 'en']} remove />
           <VoiceTip langs={['de', 'en']} intro={false} />
-        </div>
-        <GlassDialogFooter stack>
           {installEvt && <GlassDialogClose variant="solid" onClick={async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; emit() }}>نصب دیکته روی دستگاه</GlassDialogClose>}
-          <GlassDialogClose variant="destructive" onClick={reset}>پاک کردن آمار</GlassDialogClose>
-          <GlassDialogClose>بستن</GlassDialogClose>
-        </GlassDialogFooter>
+          <div className="grid gap-2 border-t border-line pt-5">
+            <span className="font-semibold">پاک کردن آمار</span>
+            <small className="opacity-75">کارنامه، کارت‌ها، آرتیکل‌ها و آمار اشتباه‌ها پاک می‌شوند. کلمه‌های خودت و تنظیمات می‌مانند.</small>
+            <Hold label="برای پاک کردن آمار نگه دار" done="پاک شد" hint="دکمه را نگه دار تا آمار پاک شود" onHold={clear}
+              onTap={() => toast('دکمه را نگه دار تا پر شود')}
+              glass={<GlassDialogClose variant="destructive" onClick={reset}>پاک کردن آمار</GlassDialogClose>} />
+          </div>
+        </div>
+        </div>
       </GlassDialogContent>
     </GlassDialog>
   )

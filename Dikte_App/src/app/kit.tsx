@@ -11,11 +11,12 @@ import WakeSlider_ from '@/components/react-bits/WakeSlider/WakeSlider.jsx'
 import GlideSelect_ from '@/components/react-bits/GlideSelect/GlideSelect.jsx'
 import Counter_ from '@/components/react-bits/Counter/Counter.jsx'
 import BlurText_ from '@/components/react-bits/BlurText/BlurText.jsx'
+import HoldButton_ from '@/components/react-bits/HoldButton/HoldButton.jsx'
 import { RB, cssColor } from './look'
 import { S, useTick } from './state'
 
 // The React Bits files are plain JavaScript, so their props are not typed.
-const [RubberSegment, SquishSwitch, WakeSlider, GlideSelect, Counter, BlurText] = [RubberSegment_, SquishSwitch_, WakeSlider_, GlideSelect_, Counter_, BlurText_] as any[]
+const [RubberSegment, SquishSwitch, WakeSlider, GlideSelect, Counter, BlurText, HoldButton] = [RubberSegment_, SquishSwitch_, WakeSlider_, GlideSelect_, Counter_, BlurText_, HoldButton_] as any[]
 
 // the bottom bar loads after the page, so it does not slow the first paint
 const GooeyNav = lazy(() => import('@/components/react-bits/GooeyNav/GooeyNav.jsx')) as any
@@ -105,5 +106,15 @@ export function Nav({ items, value, onValueChange, glass }: { items: NavItem[]; 
           onChange={(i: number) => onValueChange(items[items.length - 1 - i].value)} theme={dark ? 'dark' : 'light'} color={cssColor('--pen')} activeTextColor={cssColor('--on-pen')} size="md" particleCount={10} />
       </Suspense>
     </div>
+  )
+}
+
+/** A step that cannot be undone. Android: hold the button until it fills (a tap only says to hold).
+ *  Elsewhere: the glass-look button given as `glass`, which asks first. */
+export function Hold({ label, done, hint, onHold, onTap, glass }: { label: string; done: string; hint: string; onHold: () => void; onTap: () => void; glass: ReactNode }) {
+  if (!RB) return <>{glass}</>
+  return (
+    <HoldButton className="rbhold w-full" size="lg" radius={24} holdTime={1600} doneLabel={done} hint={hint} onHold={onHold} onTap={onTap}
+      backgroundColor="var(--redbg)" textColor="var(--red)" fillColor="var(--red)" fillTextColor="#fff">{label}</HoldButton>
   )
 }
