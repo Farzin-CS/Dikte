@@ -33,7 +33,7 @@ export function Seg({ value, options, onValueChange, size = 'md', className = ''
   return (
     <div dir="ltr" className={'rbseg ' + className}>
       <RubberSegment items={[...options].reverse().map((o) => ({ value: o.value, label: <span className="flex items-center gap-1.5">{o.icon}{o.label}</span> }))}
-        value={value} onChange={onValueChange} size={size} aria-label={rest['aria-label']}
+        value={value} onChange={onValueChange} size={size === 'sm' ? 'md' : 'lg'} aria-label={rest['aria-label']}
         trackColor="color-mix(in srgb, var(--line) 55%, var(--bg))" thumbColor="var(--paper)" textColor="var(--soft)" activeTextColor="var(--pen)" />
     </div>
   )
@@ -57,7 +57,7 @@ export function Toggle({ label, description, checked, onChange }: { label: strin
   return (
     <label className="flex items-center justify-between gap-4">
       <span className="grid"><b className="font-semibold">{label}</b><small className="opacity-75">{description}</small></span>
-      <span dir="ltr"><SquishSwitch checked={checked} onChange={onChange} aria-label={label} width={60} height={32} radius={16}
+      <span dir="ltr"><SquishSwitch checked={checked} onChange={onChange} aria-label={label} width={64} height={36} radius={18}
         trackColor="color-mix(in srgb, var(--line) 70%, var(--bg))" trackOnColor="var(--pen)" thumbColor="var(--paper)" thumbOnColor="var(--paper)" /></span>
     </label>
   )
@@ -101,7 +101,7 @@ export function Nav({ items, value, onValueChange, glass }: { items: NavItem[]; 
   return (
     <div dir="ltr" className="rbnav">
       <Suspense fallback={null}>
-        <GooeyNav items={[...items].reverse().map((x) => ({ label: <span className="sr-only">{x.label}</span>, icon: x.icon }))} activeIndex={items.length - 1 - at}
+        <GooeyNav items={[...items].reverse().map((x) => ({ label: x.label, icon: x.icon }))} activeIndex={items.length - 1 - at}
           onChange={(i: number) => onValueChange(items[items.length - 1 - i].value)} theme={dark ? 'dark' : 'light'} color={cssColor('--pen')} activeTextColor={cssColor('--on-pen')} size="md" particleCount={10} />
       </Suspense>
     </div>

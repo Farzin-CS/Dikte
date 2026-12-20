@@ -77,9 +77,8 @@ function Setup() {
         <Seg aria-label="نوع تمرین" value={app.cMode} onValueChange={(v: 'mean' | 'write') => { app.cMode = v; emit() }}
           options={[{ value: 'mean', label: 'معنی را بگو', icon: Icon.eye }, { value: 'write', label: 'کلمه را بنویس', icon: Icon.pen }]} />
         <p className="kbd mt-2">{app.cMode === 'mean' ? 'کلمه را می‌بینی و می‌شنوی، معنی‌اش را به یاد می‌آوری.' : 'معنی را می‌بینی و کلمه را می‌نویسی.'}</p>
-        <h3 className="h3">از کدام فهرست؟</h3>
-        <Pick label="فهرست" options={opts} value={app.cLesson || 'all'} onValueChange={(v: string | null) => { app.cLesson = !v || v === 'all' ? '' : v; emit() }} />
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-5"><Pick label="از کدام فهرست؟" options={opts} value={app.cLesson || 'all'} onValueChange={(v: string | null) => { app.cLesson = !v || v === 'all' ? '' : v; emit() }} /></div>
+        <div className="act mt-6 flex flex-wrap gap-3">
           <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startCards(false)}>{due ? 'شروع ' + fa(Math.min(12, due)) + ' کارت' : 'تمرین دوباره کارت‌ها'}</Btn>
           {due > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startCards(true)}>تمرین همه کارت‌ها</Btn>}
         </div>
@@ -99,7 +98,7 @@ function Result({ C }: { C: any }) {
       <p>{fa(right)} کارت از {fa(C.list.length)} را بلد بودی. کارت‌هایی که بلد نبودی فردا دوباره می‌آیند.</p>
       <Medal m={C.milestone} />
       {miss.length > 0 && <div className="mb-5 flex justify-center"><WordChips list={miss} lang={C.lang} /></div>}
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="act flex flex-wrap justify-center gap-3">
         <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startCards(true)}>دوباره</Btn>
         <Btn size="lg" className="bg-page text-ink" onClick={() => { app.C = null; emit() }}>فهرست دیگر</Btn>
         <Btn size="lg" className="bg-page text-ink" icon={Icon.home} onClick={() => go('home')}>امروز</Btn>
@@ -134,7 +133,7 @@ function Mean({ C }: { C: any }) {
         <SayButton text={w.full} lang={C.lang} label={'شنیدن ' + w.full} />
         <span className="kbd">کارت {fa(C.i + 1)} از {fa(C.list.length)}</span>
       </div>
-      <div className="mt-4 flex flex-wrap justify-center gap-3">
+      <div className="act act2 mt-4 flex flex-wrap justify-center gap-3">
         {C.flipped ? (
           <>
             <Btn size="lg" className="bg-redbg text-red" icon={Icon.x} onClick={() => answer(C, false)}>بلد نبودم</Btn>
@@ -142,7 +141,7 @@ function Mean({ C }: { C: any }) {
           </>
         ) : <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.eye} onClick={flip}>دیدن معنی</Btn>}
       </div>
-      <p className="kbd mt-3 text-center">میانبر: فاصله برای برگرداندن، ۱ بلد نبودم، ۲ بلد بودم</p>
+      <p className="kbd hint mt-3 text-center">میانبر: فاصله برای برگرداندن، ۱ بلد نبودم، ۲ بلد بودم</p>
     </>
   )
 }
@@ -175,7 +174,7 @@ function Write({ C }: { C: any }) {
           <input id="cAns" ref={inp} key={C.i} className="answer one" dir="ltr" lang={C.lang} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); doCheck() } }} />
           <KeyBar target={() => inp.current} />
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="act mt-5 flex flex-wrap items-center gap-3">
             <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.check} onClick={doCheck}>تصحیح کن</Btn>{count}
           </div>
         </>
@@ -185,7 +184,7 @@ function Write({ C }: { C: any }) {
           <Tips r={C.res[C.i].r} />
           {w.p && <p className="cplural mt-3">جمع: <Lat lang="de">{w.p}</Lat></p>}
           <Example w={w} lang={C.lang} />
-          <div ref={nextBox} className="mt-5 flex flex-wrap items-center gap-3">
+          <div ref={nextBox} className="act mt-5 flex flex-wrap items-center gap-3">
             <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.arrow} iconPosition="end" onClick={() => answer(C, C.res[C.i].ok)}>{C.i < C.list.length - 1 ? 'کارت بعد' : 'دیدن نمره'}</Btn>{count}
           </div>
         </>

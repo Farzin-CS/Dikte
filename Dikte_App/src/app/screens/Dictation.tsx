@@ -50,7 +50,7 @@ function Setup() {
         <p className="sub">{L.kind === 'lesson' ? 'سطح ' + LEVELS[L.lv as 1] : 'کلمه‌های خودم'} · {fa(L.s.length)} کلمه · هر کلمه را می‌شنوی و می‌نویسی{app.lang === 'de' ? '. اسم‌ها را با آرتیکلشان بنویس' : ''}</p>
         <Pick label="فهرست کلمه‌ها" options={opts} value={L.id} onValueChange={(v: string | null) => { setPeek(false); setPick(v || '') }} />
         {peek ? <div className="mt-4"><WordChips list={L.w} lang={app.lang} /></div> : null}
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="act mt-6 flex flex-wrap items-center gap-3">
           <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startSession(L)}>شروع دیکته</Btn>
           <Btn size="lg" className="bg-page text-ink" icon={Icon.eye} aria-pressed={peek} onClick={() => setPeek(!peek)}>{peek ? 'پنهان کن' : 'کلمه‌ها را ببین'}</Btn>
           <Btn size="lg" className="bg-page text-ink" icon={Icon.plus} onClick={() => go('write')}>{mine ? 'کلمه‌های تازه' : 'اضافه کردن کلمه‌های خودم'}</Btn>
@@ -75,7 +75,7 @@ function Result({ P }: { P: any }) {
       <p>{msg} زنجیره‌ات {fa(st.streak())} روزه است.</p>
       <Medal m={P.milestone} />
       {wrong.length > 0 && <div className="words lat mb-5 justify-center" dir="ltr">{wrong.map((w) => <span key={w}>{w}</span>)}</div>}
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="act flex flex-wrap justify-center gap-3">
         <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startSession(P.kind === 'review' ? { t: P.title, id: 'review', s: P.s, w: P.w } : source(P.id), P.kind)}>دوباره همین</Btn>
         {hasCards && <Btn size="lg" className="bg-page text-ink" icon={Icon.cards} onClick={() => { app.cLesson = P.id; app.C = null; app.cMode = 'mean'; go('cards') }}>کارت معنی همین کلمه‌ها</Btn>}
         <Btn size="lg" className="bg-page text-ink" icon={Icon.home} onClick={() => go('home')}>امروز</Btn>
@@ -149,9 +149,9 @@ function Session({ P }: { P: any }) {
             onChange={(e) => { P.ans[P.i] = e.target.value }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); doCheck() } }} />
           <KeyBar target={() => ans.current} />
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="act mt-5 flex flex-wrap items-center gap-3">
             <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.check} onClick={doCheck}>تصحیح کن</Btn>
-            <span className="kbd">Enter برای تصحیح</span>
+            <span className="kbd hint">Enter برای تصحیح</span>
           </div>
         </>
       ) : (
@@ -159,7 +159,7 @@ function Session({ P }: { P: any }) {
           <FixBox r={r} lang={P.lang} label={P.s[P.i]} />
           <Tips r={r} />
           {entry && (entry.fa || entry.a) && <div className="mt-4"><WordChips list={[entry]} lang={P.lang} /></div>}
-          <div ref={nextBtn} className="mt-5 flex flex-wrap gap-3">
+          <div ref={nextBtn} className="act mt-5 flex flex-wrap gap-3">
             <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.arrow} iconPosition="end" onClick={next}>{P.i < P.s.length - 1 ? unit + ' بعد' : 'دیدن نمره'}</Btn>
             <Btn size="lg" className="bg-page text-ink" icon={Icon.again} onClick={() => { P.phase = 'listen'; P.ans[P.i] = ''; emit() }}>دوباره بنویس</Btn>
           </div>

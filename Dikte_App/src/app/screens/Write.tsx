@@ -66,7 +66,7 @@ export default function Write() {
           )}
           <NaturalVoice fallback={<VoiceTip />} />
           <p className="kbd mt-2">{fa(words.length)} کلمه{de ? ' · ' + fa(words.filter((w) => w.a).length) + ' اسم با آرتیکل' : ''} · {fa(words.filter((w) => w.fa).length)} با معنی</p>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="act mt-5 flex flex-wrap gap-3">
             <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} disabled={!words.length} onClick={() => save(true)}>ذخیره و دیکته</Btn>
             <Btn size="lg" className="bg-page text-ink" disabled={!words.length} onClick={() => save(false)}>فقط ذخیره</Btn>
           </div>

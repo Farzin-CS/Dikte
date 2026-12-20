@@ -101,7 +101,7 @@ function Setup() {
         <div><b>{all ? fa(Math.round(right / all * 100)) + '٪' : '–'}</b><small>جواب درست تا حالا</small></div>
         <div><b><Num n={hard} /></b><small>اسم سخت</small></div>
       </div>
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className="act mt-6 flex flex-wrap gap-3">
         <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startArts('all')}>شروع ۱۰ اسم</Btn>
         {mine > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startArts('mine')}>فقط اسم‌های خودم ({fa(mine)})</Btn>}
         {hard > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startArts('hard')}>فقط اسم‌های سخت من</Btn>}
@@ -140,7 +140,7 @@ function Ask({ A }: { A: any }) {
           return (
             <div key={a} className={ART_COLOR[a]}>
               <Btn size="xl" className={look + ' w-full'} disabled={!!r} aria-label={a + '، ' + ART_NAME[a]} onClick={() => pick(A, a)}>
-                <span className="flex flex-col items-center leading-tight"><b lang="de" className="text-[22px]">{a}</b><small className="text-[12px] opacity-80">{ART_NAME[a]} · {fa(k + 1)}</small></span>
+                <span className="flex flex-col items-center leading-tight"><b lang="de" className="text-[22px]">{a}</b><small className="text-[12px] opacity-80">{ART_NAME[a]}<span className="hint"> · {fa(k + 1)}</span></small></span>
               </Btn>
             </div>
           )
@@ -155,12 +155,12 @@ function Ask({ A }: { A: any }) {
               : rule ? <p>استثنا: بیشتر اسم‌هایی که به <Lat lang="de">{String(rule.end)}</Lat> ختم می‌شوند <Lat lang="de">{String(rule.a)}</Lat> هستند، ولی این یکی <Lat lang="de">{w.a}</Lat> است. با رنگش حفظش کن: <Noun w={w} /></p>
               : !r.ok && <p>این اسم قاعده ساده‌ای ندارد. با رنگش حفظش کن: <Noun w={w} /></p>}
           </div>
-          <div className="mt-5 flex justify-center">
+          <div className="act mt-5 flex justify-center">
             <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.arrow} iconPosition="end" autoFocus onClick={() => next(A)}>{A.i < A.list.length - 1 ? 'اسم بعد' : 'دیدن نمره'}</Btn>
           </div>
         </>
       )}
-      <p className="kbd mt-4 text-center">اسم {fa(A.i + 1)} از {fa(A.list.length)} · میانبر: ۱، ۲، ۳</p>
+      <p className="kbd mt-4 text-center">اسم {fa(A.i + 1)} از {fa(A.list.length)}<span className="hint"> · میانبر: ۱، ۲، ۳</span></p>
     </>
   )
 }
@@ -176,7 +176,7 @@ function Result({ A }: { A: any }) {
       <p>{fa(right)} آرتیکل از {fa(A.list.length)} درست بود.{miss.length ? ' این‌ها را با رنگشان حفظ کن:' : ''}</p>
       <Medal m={A.milestone} />
       {miss.length > 0 && <div className="mb-5 flex justify-center"><WordChips list={miss} lang="de" /></div>}
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="act flex flex-wrap justify-center gap-3">
         <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startArts(A.which === 'mine' ? 'mine' : 'all')}>۱۰ اسم دیگر</Btn>
         {miss.length > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startArts('hard')}>فقط اسم‌های سخت</Btn>}
         <Btn size="lg" className="bg-page text-ink" icon={Icon.home} onClick={() => go('home')}>امروز</Btn>
