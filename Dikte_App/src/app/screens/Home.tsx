@@ -15,7 +15,7 @@ function steps(): Step[] {
   const cardsDue = allWords(app.lang).filter((w: any) => w.fa && st.cardDue(w.key)).length
   const list: Step[] = [{
     key: 'dict', done: doneToday(['dict', 'review']), kicker: 'دیکته ' + lname + (L.kind === 'text' ? ' · کلمه‌های من' : ''), title: L.t,
-    why: fa(L.s.length) + ' کلمه را یکی‌یکی می‌شنوی و می‌نویسی. بعد هر غلط را با خودکار قرمز می‌بینی.',
+    why: fa(L.s.length) + ' کلمه را می‌شنوی و می‌نویسی.',
     btn: 'شروع دیکته', run: () => startSession(L),
   }]
   if (due) list.push({

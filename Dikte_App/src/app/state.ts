@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import * as st from '../lib/store.js'
 import { LESSONS, LANGS, wordsOf } from '../lib/lessons.js'
+import { parseWords as parseWords_ } from '../lib/words.js'
 import { stop } from '../lib/speech.js'
 
 export const S = st.S as any
@@ -41,28 +42,8 @@ export const setPick = (id: string) => { try { localStorage.setItem(pickKey(), i
 export type Source = { id: string; t: string; s: string[]; w: any[]; lv?: number; kind: 'lesson' | 'text' }
 export const lessonsOf = (): any[] => LESSONS.filter((l: any) => l.lang === app.lang)
 
-/* "der Tisch = میز" per line (or comma separated) into words. The article and meaning are optional. */
-export function parseWords(text: string, lang: Lang) {
-  const out: { w: string; a?: string; fa?: string; full: string }[] = []
-  const seen = new Set<string>()
-  for (const line of String(text || '').split(/\n+/)) {
-    const parts = line.includes('=') ? [line] : line.split(/[,;،؛]+/)
-    for (const raw of parts) {
-      const [left, ...rest] = raw.split('=')
-      let w = left.replace(/\s+/g, ' ').replace(/^[\s.!?"'«»()-]+|[\s.!?"'«»()]+$/g, '')
-      const fa = rest.join('=').trim()
-      let a = ''
-      const m = lang === 'de' ? w.match(/^(der|die|das)\s+(\S.*)$/i) : null
-      if (m) { a = m[1].toLowerCase(); w = m[2].charAt(0).toUpperCase() + m[2].slice(1) }
-      if (!/\p{L}/u.test(w)) continue
-      const full = a ? a + ' ' + w : w
-      if (seen.has(full)) continue
-      seen.add(full)
-      out.push({ w, ...(a && { a }), ...(fa && { fa }), full })
-    }
-  }
-  return out
-}
+/* "der Tisch = میز" per line into words; see src/lib/words.js for what it accepts */
+export const parseWords = (text: string, lang: Lang): { w: string; a?: string; fa?: string; full: string }[] => parseWords_(text, lang)
 /* the words of one of my lists; lists saved before word lists held sentences, so take their words */
 function wordsOfText(t: any, lang: string) {
   const list = t.w || parseWords([...new Set<string>(t.s.join(' ').split(/\s+/))].filter((x: string) => x.replace(/[^\p{L}]/gu, '').length > 1).join('\n'), lang as Lang)

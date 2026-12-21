@@ -3,14 +3,14 @@
 Read this before changing any screen. It keeps Dikte looking like itself instead of a generic app.
 
 ## Idea
-A lined school notebook for a Persian speaker learning German or English. The learner writes in blue ink; the app corrects in red pen, like a teacher. Screens and tips are Persian (RTL); the dictation text, answers and words are German or English (LTR). Calm, warm, a little playful.
+A school notebook feel (white pages, blue ink, red pen; no ruled lines or margin line) for a Persian speaker learning German or English. The learner writes in blue ink; the app corrects in red pen, like a teacher. Screens and tips are Persian (RTL); the dictation text, answers and words are German or English (LTR). Calm, warm, a little playful.
 
 ## Colours (light / dark)
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `--bg` | #eef1fb | #0b0f26 | page |
 | `--paper` | #ffffff | #141a3a | cards, notebook |
-| `--line` | #cfd8f5 | #26305f | notebook lines, borders |
+| `--line` | #cfd8f5 | #26305f | borders |
 | `--ink` | #141a3a | #e4e8ff | text |
 | `--soft` | #5a6290 | #9aa3d6 | secondary text |
 | `--pen` | #2340c4 | #8ea2ff | learner's writing, main buttons |
@@ -39,7 +39,9 @@ Use the same colour for an article everywhere: cards, the article drill, word ch
 - German and English text gets `dir="ltr"` and its own `lang` (`de` or `en`). Inside a Persian sentence, wrap it in `<bdi>` so it doesn't scramble the order.
 - Numbers shown to the learner are Persian digits (`fa()` in `src/app/ui.tsx`).
 - Today is one notebook card with the next task and one big button, plus the streak card. Everything else lives on its own screen.
-- Navigation: a glass tab bar fixed at the bottom on every screen size. Below 520px it shows icons only. The bar is a near-solid frosted pill (`.dock`) with a fade (`.dockfade`) above it, so page text never shows through its icons.
+- Navigation: a tab bar fixed at the bottom on every screen size (glass tabs on iPhone and computers, Gooey Nav with icon and label on Android). It steps aside during a dictation, card or article round, where the X leaves the round, and comes back on the result screen.
+- Android uses the React Bits set and starts no WebGL glass (`src/app/look.ts`); `src/app/kit.tsx` picks the set per device.
+- On a setup screen the main button comes before stats and explanations, so it is in thumb reach without scrolling.
 - Radius: 24px cards, full pill buttons, 14px chips. Generous padding.
 
 ## Components
@@ -48,6 +50,15 @@ Use the same colour for an article everywhere: cards, the article drill, word ch
 - `src/app/gl-fix.ts` asks for a kept WebGL drawing buffer before the kit makes its shared canvas, so each glass reads what was just drawn for it. Import it first in `main.tsx`.
 - Colour a button (`Btn` or a glass one) with a Tailwind `bg-*` class from the theme (`bg-pen text-on-pen`, `bg-page text-ink`, `bg-g` for an article colour). Customise only through props, `className` and `--glass-tint`.
 - Cards, the notebook paper and the word card are plain CSS, not glass.
+
+## Laws of UX
+Every screen change is checked against the 30 Laws of UX (lawsofux.com). The ones that shape Dikte most:
+- **Hick's Law, Cognitive Load:** one main action per screen; intro text is one short sentence.
+- **Fitts's Law, Pareto:** the main button is large, full width on phones and above the fold.
+- **Selective Attention, Flow, Jakob's Law:** during a round only the word, the answer and the X are on screen, as in Duolingo.
+- **Postel's Law, Tesler's Law:** the word list accepts `=`, `:`, a dash, a tab or the meaning first (`src/lib/words.js`); the app tidies it, not the learner.
+- **Goal-Gradient, Zeigarnik, Peak-End:** progress dots in a round, today's tasks bar on Today, and the grade stamp at the end.
+- **Serial Position:** Today first and History last in the bottom bar.
 
 ## Motion
 Smooth and alive, never in the way.

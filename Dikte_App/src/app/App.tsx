@@ -67,7 +67,7 @@ function Settings() {
           <Toggle label="خواندن خودکار کلمه بعد" description="کلمه بعدی خودش پخش می‌شود" checked={S.settings.auto !== false}
             onChange={(on: boolean) => { S.settings.auto = on; st.save(); emit() }} />
           <div className="m-0 grid gap-1 opacity-80">
-            <p className="m-0">درس‌های آماده با صدای طبیعی ضبط‌شده خوانده می‌شوند. کلمه‌های خودت با صدای طبیعی داخل گوشی، اگر دانلودش کرده باشی؛ وگرنه با صدای خود دستگاه:</p>
+            <p className="m-0">درس‌های آماده با صدای ضبط‌شده پخش می‌شوند. کلمه‌های خودت با صدای طبیعی، اگر دانلودش کرده باشی؛ وگرنه با صدای دستگاه:</p>
             <ul className="m-0 grid gap-0.5 ps-5">{v('de')}{v('en')}</ul>
           </div>
           <NaturalVoice langs={['de', 'en']} remove />
@@ -112,6 +112,9 @@ export default function App() {
   const Screen = SCREENS[app.route]
   const n = st.streak()
   const dockValue = app.route === 'write' ? 'practice' : app.route
+  // During a round the bottom bar steps aside, as in Duolingo: the words get the screen and the X leaves the round.
+  const busy = (r: any) => r && r.phase !== 'done'
+  const inRound = (app.route === 'practice' && busy(app.P)) || (app.route === 'cards' && busy(app.C)) || (app.route === 'art' && busy(app.A))
   const toRoute = (r: Route) => { stop(); if (location.hash !== '#' + r) history.pushState(null, '', '#' + r); app.route = r; emit(); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) }
 
   return (
@@ -127,15 +130,15 @@ export default function App() {
           <Settings />
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 pt-3 pb-36">
+      <main className={`mx-auto max-w-5xl px-4 pt-3 ${inRound ? "pb-10" : "pb-36"}`}>
         <div className="screen" key={app.route + app.lang}><Screen /></div>
       </main>
-      <div className="dockfade" aria-hidden="true" />
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex justify-center px-3 pb-[max(14px,env(safe-area-inset-bottom))]" aria-label="بخش‌ها">
+      {!inRound && <div className="dockfade" aria-hidden="true" />}
+      {!inRound && <nav className="fixed inset-x-0 bottom-0 z-20 flex justify-center px-3 pb-[max(14px,env(safe-area-inset-bottom))]" aria-label="بخش‌ها">
         <Nav items={DOCK} value={dockValue} onValueChange={toRoute}
           glass={<GlassTabs size="lg" className="dock" highlightClassName="bg-[color-mix(in_srgb,var(--pen)_16%,var(--paper))]" aria-label="بخش‌ها" value={dockValue} onValueChange={toRoute}
             options={DOCK.map((d) => ({ value: d.value, icon: d.icon, 'aria-label': d.label, label: <span className="hidden min-[520px]:inline">{d.label}</span> }))} />} />
-      </nav>
+      </nav>}
       <GlassToaster side="top" align="center" />
       <ConfirmDialog />
     </>
