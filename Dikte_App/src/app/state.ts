@@ -4,7 +4,6 @@ import { useSyncExternalStore } from 'react'
 import * as st from '../lib/store.js'
 import { LESSONS, LANGS, wordsOf } from '../lib/lessons.js'
 import { stop } from '../lib/speech.js'
-import { toast } from '@/components/liquid-glass/glass-toast'
 
 export const S = st.S as any
 export type Lang = 'de' | 'en'
@@ -110,5 +109,4 @@ export function setLang(l: Lang) {
   app.lang = l; S.settings.lang = l; st.save()
   app.C = null; app.A = null; app.cLesson = ''
   emit()
-  toast('زبان تمرین: ' + LANGS[l].name)
 }
