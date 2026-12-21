@@ -7,6 +7,7 @@ import { ART_RULES, articleRule, gradeOf, ruleEnd } from '../../lib/check.js'
 import { ART_NAME } from '../../lib/lessons.js'
 import { stop } from '../../lib/speech.js'
 import { S, app, emit, go, markPractice, setLang, allWords, myWords } from '../state'
+import { Num } from '../kit'
 import { ART_COLOR, Dots, ExitBtn, Icon, Lat, Medal, Noun, SayButton, Stamp, WordChips, fa, headFor, shuffle, speak, Btn } from '../ui'
 
 const RULES = ART_RULES.map(([re, a, sure, ex]: any) => ({ end: ruleEnd(re), a, sure, ex }))
@@ -96,11 +97,11 @@ function Setup() {
       <h1 className="disp text-[clamp(26px,5vw,36px)] leading-[48px]">هر اسم را با آرتیکلش حفظ کن</h1>
       <p className="sub">یک اسم می‌بینی و صدایش را می‌شنوی. درست را انتخاب کن: <Lat lang="de">der</Lat> یا <Lat lang="de">die</Lat> یا <Lat lang="de">das</Lat>. جواب درست را با رنگش می‌بینی و بلند می‌شنوی تا در ذهنت بماند.</p>
       <div className="cstats">
-        <div><b>{fa(due)}</b><small>اسم برای امروز</small></div>
+        <div><b><Num n={due} /></b><small>اسم برای امروز</small></div>
         <div><b>{all ? fa(Math.round(right / all * 100)) + '٪' : '–'}</b><small>جواب درست تا حالا</small></div>
-        <div><b>{fa(hard)}</b><small>اسم سخت</small></div>
+        <div><b><Num n={hard} /></b><small>اسم سخت</small></div>
       </div>
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className="act mt-6 flex flex-wrap gap-3">
         <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startArts('all')}>شروع ۱۰ اسم</Btn>
         {mine > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startArts('mine')}>فقط اسم‌های خودم ({fa(mine)})</Btn>}
         {hard > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startArts('hard')}>فقط اسم‌های سخت من</Btn>}
@@ -139,7 +140,7 @@ function Ask({ A }: { A: any }) {
           return (
             <div key={a} className={ART_COLOR[a]}>
               <Btn size="xl" className={look + ' w-full'} disabled={!!r} aria-label={a + '، ' + ART_NAME[a]} onClick={() => pick(A, a)}>
-                <span className="flex flex-col items-center leading-tight"><b lang="de" className="text-[22px]">{a}</b><small className="text-[12px] opacity-80">{ART_NAME[a]} · {fa(k + 1)}</small></span>
+                <span className="flex flex-col items-center leading-tight"><b lang="de" className="text-[22px]">{a}</b><small className="text-[12px] opacity-80">{ART_NAME[a]}<span className="hint"> · {fa(k + 1)}</span></small></span>
               </Btn>
             </div>
           )
@@ -154,12 +155,12 @@ function Ask({ A }: { A: any }) {
               : rule ? <p>استثنا: بیشتر اسم‌هایی که به <Lat lang="de">{String(rule.end)}</Lat> ختم می‌شوند <Lat lang="de">{String(rule.a)}</Lat> هستند، ولی این یکی <Lat lang="de">{w.a}</Lat> است. با رنگش حفظش کن: <Noun w={w} /></p>
               : !r.ok && <p>این اسم قاعده ساده‌ای ندارد. با رنگش حفظش کن: <Noun w={w} /></p>}
           </div>
-          <div className="mt-5 flex justify-center">
+          <div className="act mt-5 flex justify-center">
             <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.arrow} iconPosition="end" autoFocus onClick={() => next(A)}>{A.i < A.list.length - 1 ? 'اسم بعد' : 'دیدن نمره'}</Btn>
           </div>
         </>
       )}
-      <p className="kbd mt-4 text-center">اسم {fa(A.i + 1)} از {fa(A.list.length)} · میانبر: ۱، ۲، ۳</p>
+      <p className="kbd mt-4 text-center">اسم {fa(A.i + 1)} از {fa(A.list.length)}<span className="hint"> · میانبر: ۱، ۲، ۳</span></p>
     </>
   )
 }
@@ -175,7 +176,7 @@ function Result({ A }: { A: any }) {
       <p>{fa(right)} آرتیکل از {fa(A.list.length)} درست بود.{miss.length ? ' این‌ها را با رنگشان حفظ کن:' : ''}</p>
       <Medal m={A.milestone} />
       {miss.length > 0 && <div className="mb-5 flex justify-center"><WordChips list={miss} lang="de" /></div>}
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="act flex flex-wrap justify-center gap-3">
         <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startArts(A.which === 'mine' ? 'mine' : 'all')}>۱۰ اسم دیگر</Btn>
         {miss.length > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startArts('hard')}>فقط اسم‌های سخت</Btn>}
         <Btn size="lg" className="bg-page text-ink" icon={Icon.home} onClick={() => go('home')}>امروز</Btn>
@@ -187,7 +188,7 @@ function Result({ A }: { A: any }) {
 export default function Articles() {
   if (app.lang !== 'de') {
     return (
-      <section className="paper"><div className="margin" /><div className="in">
+      <section className="paper"><div className="in">
         <h1 className="disp text-[clamp(26px,5vw,36px)] leading-[48px]">آرتیکل فقط در آلمانی است</h1>
         <p className="sub">در انگلیسی همه اسم‌ها فقط <Lat lang="en">the</Lat> دارند. برای تمرین der، die و das زبان را آلمانی کن.</p>
         <Btn size="lg" className="bg-pen text-on-pen" onClick={() => setLang('de')}>رفتن به آلمانی</Btn>
@@ -197,7 +198,7 @@ export default function Articles() {
   const A = app.A
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <section className="paper"><div className="margin" /><div className="in">
+      <section className="paper"><div className="in">
         {A && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">

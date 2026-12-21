@@ -1,13 +1,12 @@
 // Word cards: see a word and recall its meaning, or see the meaning and write the word.
 import { useEffect, useRef } from 'react'
-import { GlassTabs } from '@/components/liquid-glass'
-import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import * as st from '../../lib/store.js'
 import { check, gradeOf } from '../../lib/check.js'
 import { LANGS } from '../../lib/lessons.js'
 import { stop } from '../../lib/speech.js'
 import { app, emit, go, allSources, allWords, source, markPractice } from '../state'
+import { Seg, Pick, Num } from '../kit'
 import { Dots, ExitBtn, FixBox, Icon, KeyBar, Lat, Medal, Noun, SayButton, Stamp, Tips, WordChips, fa, headFor, shuffle, speak, Btn } from '../ui'
 
 /* words with a meaning: one list, or all of them with my own first */
@@ -65,22 +64,20 @@ function Setup() {
   const opts = [{ value: 'all', label: 'همه کلمه‌ها' }, ...allSources().filter((x) => x.w.some((w: any) => w.fa)).map((x) => ({ value: x.id, label: (x.kind === 'text' ? 'کلمه‌های من · ' : '') + x.t }))]
   return (
     <section className="paper" aria-labelledby="cTitle">
-      <div className="margin" />
       <div className="in">
         <h1 id="cTitle" className="disp text-[clamp(26px,5vw,36px)] leading-[48px]">معنی کلمه‌ها را با کارت یاد بگیر</h1>
         <p className="sub">هر کارت یک کلمه {LANGS[app.lang].name} است{app.lang === 'de' ? ' با آرتیکلش' : ''}. کارتی که بلد باشی دیرتر برمی‌گردد و کارتی که بلد نباشی فردا دوباره می‌آید.</p>
         <div className="cstats">
-          <div><b>{fa(due)}</b><small>کارت امروز</small></div>
-          <div><b>{fa(known)}</b><small>کارت محکم</small></div>
-          <div><b>{fa(p.length)}</b><small>همه کارت‌ها</small></div>
+          <div><b><Num n={due} /></b><small>کارت امروز</small></div>
+          <div><b><Num n={known} /></b><small>کارت محکم</small></div>
+          <div><b><Num n={p.length} /></b><small>همه کارت‌ها</small></div>
         </div>
         <h3 className="h3">چطور تمرین کنی؟</h3>
-        <GlassTabs aria-label="نوع تمرین" value={app.cMode} onValueChange={(v: 'mean' | 'write') => { app.cMode = v; emit() }}
+        <Seg aria-label="نوع تمرین" value={app.cMode} onValueChange={(v: 'mean' | 'write') => { app.cMode = v; emit() }}
           options={[{ value: 'mean', label: 'معنی را بگو', icon: Icon.eye }, { value: 'write', label: 'کلمه را بنویس', icon: Icon.pen }]} />
         <p className="kbd mt-2">{app.cMode === 'mean' ? 'کلمه را می‌بینی و می‌شنوی، معنی‌اش را به یاد می‌آوری.' : 'معنی را می‌بینی و کلمه را می‌نویسی.'}</p>
-        <h3 className="h3">از کدام فهرست؟</h3>
-        <div className="max-w-md"><GlassSelect label="فهرست" options={opts} value={app.cLesson || 'all'} onValueChange={(v: string | null) => { app.cLesson = !v || v === 'all' ? '' : v; emit() }} /></div>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-5"><Pick label="از کدام فهرست؟" options={opts} value={app.cLesson || 'all'} onValueChange={(v: string | null) => { app.cLesson = !v || v === 'all' ? '' : v; emit() }} /></div>
+        <div className="act mt-6 flex flex-wrap gap-3">
           <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startCards(false)}>{due ? 'شروع ' + fa(Math.min(12, due)) + ' کارت' : 'تمرین دوباره کارت‌ها'}</Btn>
           {due > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startCards(true)}>تمرین همه کارت‌ها</Btn>}
         </div>
@@ -100,7 +97,7 @@ function Result({ C }: { C: any }) {
       <p>{fa(right)} کارت از {fa(C.list.length)} را بلد بودی. کارت‌هایی که بلد نبودی فردا دوباره می‌آیند.</p>
       <Medal m={C.milestone} />
       {miss.length > 0 && <div className="mb-5 flex justify-center"><WordChips list={miss} lang={C.lang} /></div>}
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="act flex flex-wrap justify-center gap-3">
         <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startCards(true)}>دوباره</Btn>
         <Btn size="lg" className="bg-page text-ink" onClick={() => { app.C = null; emit() }}>فهرست دیگر</Btn>
         <Btn size="lg" className="bg-page text-ink" icon={Icon.home} onClick={() => go('home')}>امروز</Btn>
@@ -135,7 +132,7 @@ function Mean({ C }: { C: any }) {
         <SayButton text={w.full} lang={C.lang} label={'شنیدن ' + w.full} />
         <span className="kbd">کارت {fa(C.i + 1)} از {fa(C.list.length)}</span>
       </div>
-      <div className="mt-4 flex flex-wrap justify-center gap-3">
+      <div className="act act2 mt-4 flex flex-wrap justify-center gap-3">
         {C.flipped ? (
           <>
             <Btn size="lg" className="bg-redbg text-red" icon={Icon.x} onClick={() => answer(C, false)}>بلد نبودم</Btn>
@@ -143,7 +140,7 @@ function Mean({ C }: { C: any }) {
           </>
         ) : <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.eye} onClick={flip}>دیدن معنی</Btn>}
       </div>
-      <p className="kbd mt-3 text-center">میانبر: فاصله برای برگرداندن، ۱ بلد نبودم، ۲ بلد بودم</p>
+      <p className="kbd hint mt-3 text-center">میانبر: فاصله برای برگرداندن، ۱ بلد نبودم، ۲ بلد بودم</p>
     </>
   )
 }
@@ -176,7 +173,7 @@ function Write({ C }: { C: any }) {
           <input id="cAns" ref={inp} key={C.i} className="answer one" dir="ltr" lang={C.lang} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); doCheck() } }} />
           <KeyBar target={() => inp.current} />
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="act mt-5 flex flex-wrap items-center gap-3">
             <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.check} onClick={doCheck}>تصحیح کن</Btn>{count}
           </div>
         </>
@@ -186,7 +183,7 @@ function Write({ C }: { C: any }) {
           <Tips r={C.res[C.i].r} />
           {w.p && <p className="cplural mt-3">جمع: <Lat lang="de">{w.p}</Lat></p>}
           <Example w={w} lang={C.lang} />
-          <div ref={nextBox} className="mt-5 flex flex-wrap items-center gap-3">
+          <div ref={nextBox} className="act mt-5 flex flex-wrap items-center gap-3">
             <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.arrow} iconPosition="end" onClick={() => answer(C, C.res[C.i].ok)}>{C.i < C.list.length - 1 ? 'کارت بعد' : 'دیدن نمره'}</Btn>{count}
           </div>
         </>
@@ -200,7 +197,6 @@ export default function Cards() {
   if (!C) return <Setup />
   return (
     <section className={C.mode === 'write' || C.phase === 'done' ? 'paper' : ''} aria-labelledby="cTitle2">
-      {(C.mode === 'write' || C.phase === 'done') && <div className="margin" />}
       <div className={C.mode === 'write' || C.phase === 'done' ? 'in' : ''}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">

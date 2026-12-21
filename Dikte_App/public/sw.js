@@ -2,7 +2,7 @@
 // Pages: network first, so a new version shows as soon as it is online.
 // Everything else (hashed build files, fonts, icons): cache first.
 // Bump VERSION when a file below changes.
-const VERSION = 'dikte-v4.3.0';
+const VERSION = 'dikte-v4.4.0';
 // The in-phone natural voice (/voices/) is kept by the app itself in the 'dikte-voices' cache.
 const KEEP = 'dikte-voices';
 const FILES = [

@@ -1,8 +1,6 @@
 // Dictation: pick a word list, hear one word at a time, write it, see the red-pen correction, get a grade.
 // German nouns are read and written with their article (der Tisch), so spelling and article are learnt together.
 import { useEffect, useRef, useState } from 'react'
-import { GlassTabs } from '@/components/liquid-glass'
-import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import * as st from '../../lib/store.js'
 import { check, grade } from '../../lib/check.js'
@@ -10,6 +8,7 @@ import { LANGS, LEVELS } from '../../lib/lessons.js'
 import { say, stop, setRate, hasRecording } from '../../lib/speech.js'
 import { warmVoice, voiceState } from '../../lib/neural.js'
 import { S, app, emit, go, allSources, allWords, source, pickId, setPick, markPractice, type Source } from '../state'
+import { Seg, Pick, Title } from '../kit'
 import { Dots, ExitBtn, FixBox, Icon, KeyBar, Medal, Stamp, Tips, WordChips, fa, headFor, Btn, VoiceTip, NaturalVoice } from '../ui'
 
 export function startSession(src: Source | { t: string; id: string; s: string[]; w?: any[] }, kind: 'dict' | 'review' = 'dict') {
@@ -44,14 +43,13 @@ function Setup() {
   const mine = allSources().some((x) => x.kind === 'text')
   return (
     <section className="paper" aria-labelledby="dTitle">
-      <div className="margin" />
       <div className="in">
         <p className="kicker">دیکته {LANGS[app.lang].name}</p>
-        <h1 id="dTitle" className="disp text-[clamp(28px,5vw,40px)] leading-[48px]">{L.t}</h1>
+        <h1 id="dTitle" className="disp text-[clamp(28px,5vw,40px)] leading-[48px]"><Title key={L.id} text={L.t} /></h1>
         <p className="sub">{L.kind === 'lesson' ? 'سطح ' + LEVELS[L.lv as 1] : 'کلمه‌های خودم'} · {fa(L.s.length)} کلمه · هر کلمه را می‌شنوی و می‌نویسی{app.lang === 'de' ? '. اسم‌ها را با آرتیکلشان بنویس' : ''}</p>
-        <div className="max-w-md"><GlassSelect label="فهرست کلمه‌ها" options={opts} value={L.id} onValueChange={(v: string | null) => { setPeek(false); setPick(v || '') }} /></div>
+        <Pick label="فهرست کلمه‌ها" options={opts} value={L.id} onValueChange={(v: string | null) => { setPeek(false); setPick(v || '') }} />
         {peek ? <div className="mt-4"><WordChips list={L.w} lang={app.lang} /></div> : null}
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="act mt-6 flex flex-wrap items-center gap-3">
           <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startSession(L)}>شروع دیکته</Btn>
           <Btn size="lg" className="bg-page text-ink" icon={Icon.eye} aria-pressed={peek} onClick={() => setPeek(!peek)}>{peek ? 'پنهان کن' : 'کلمه‌ها را ببین'}</Btn>
           <Btn size="lg" className="bg-page text-ink" icon={Icon.plus} onClick={() => go('write')}>{mine ? 'کلمه‌های تازه' : 'اضافه کردن کلمه‌های خودم'}</Btn>
@@ -76,7 +74,7 @@ function Result({ P }: { P: any }) {
       <p>{msg} زنجیره‌ات {fa(st.streak())} روزه است.</p>
       <Medal m={P.milestone} />
       {wrong.length > 0 && <div className="words lat mb-5 justify-center" dir="ltr">{wrong.map((w) => <span key={w}>{w}</span>)}</div>}
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="act flex flex-wrap justify-center gap-3">
         <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.again} onClick={() => startSession(P.kind === 'review' ? { t: P.title, id: 'review', s: P.s, w: P.w } : source(P.id), P.kind)}>دوباره همین</Btn>
         {hasCards && <Btn size="lg" className="bg-page text-ink" icon={Icon.cards} onClick={() => { app.cLesson = P.id; app.C = null; app.cMode = 'mean'; go('cards') }}>کارت معنی همین کلمه‌ها</Btn>}
         <Btn size="lg" className="bg-page text-ink" icon={Icon.home} onClick={() => go('home')}>امروز</Btn>
@@ -129,7 +127,7 @@ function Session({ P }: { P: any }) {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Btn size="xl" className="bg-pen text-on-pen w-16 !px-0" aria-label={'پخش ' + unit} icon={Icon.play} onClick={play} />
         <div className={'wave' + (playing ? ' on' : '')} aria-hidden="true">{Array.from({ length: 12 }, (_, k) => <i key={k} />)}</div>
-        <GlassTabs size="sm" aria-label="سرعت خواندن" value={S.settings.rate >= 0.85 ? '1' : '0.7'}
+        <Seg size="sm" aria-label="سرعت خواندن" value={S.settings.rate >= 0.85 ? '1' : '0.7'}
           options={[{ value: '0.7', label: 'آرام' }, { value: '1', label: 'عادی' }]}
           onValueChange={(v: string | null) => { S.settings.rate = Number(v || 1); setRate(S.settings.rate); st.save(); emit() }} />
         <span className="kbd">{unit} {fa(P.i + 1)} از {fa(P.s.length)}</span>
@@ -150,9 +148,9 @@ function Session({ P }: { P: any }) {
             onChange={(e) => { P.ans[P.i] = e.target.value }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); doCheck() } }} />
           <KeyBar target={() => ans.current} />
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="act mt-5 flex flex-wrap items-center gap-3">
             <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.check} onClick={doCheck}>تصحیح کن</Btn>
-            <span className="kbd">Enter برای تصحیح</span>
+            <span className="kbd hint">Enter برای تصحیح</span>
           </div>
         </>
       ) : (
@@ -160,7 +158,7 @@ function Session({ P }: { P: any }) {
           <FixBox r={r} lang={P.lang} label={P.s[P.i]} />
           <Tips r={r} />
           {entry && (entry.fa || entry.a) && <div className="mt-4"><WordChips list={[entry]} lang={P.lang} /></div>}
-          <div ref={nextBtn} className="mt-5 flex flex-wrap gap-3">
+          <div ref={nextBtn} className="act mt-5 flex flex-wrap gap-3">
             <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.arrow} iconPosition="end" onClick={next}>{P.i < P.s.length - 1 ? unit + ' بعد' : 'دیدن نمره'}</Btn>
             <Btn size="lg" className="bg-page text-ink" icon={Icon.again} onClick={() => { P.phase = 'listen'; P.ans[P.i] = ''; emit() }}>دوباره بنویس</Btn>
           </div>
@@ -175,7 +173,6 @@ export default function Dictation() {
   if (!P) return <Setup />
   return (
     <section className="paper" aria-labelledby="pTitle">
-      <div className="margin" />
       <div className="in">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">

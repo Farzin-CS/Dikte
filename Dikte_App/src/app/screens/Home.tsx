@@ -4,6 +4,7 @@ import { LANGS } from '../../lib/lessons.js'
 import { S, app, go, pickId, source, doneToday, allWords, myWords } from '../state'
 import { startSession, startReview } from './Dictation'
 import { fa, Icon, Btn } from '../ui'
+import { Num, Title } from '../kit'
 
 type Step = { key: string; done: boolean; kicker: string; title: string; why: string; btn: string; run: () => void }
 
@@ -49,12 +50,11 @@ export default function Home() {
   return (
     <div className="grid gap-5">
       <section className="paper" aria-labelledby="nowTitle">
-        <div className="margin" />
         <div className="in">
           {next ? (
             <>
               <p className="kicker">کار بعدی تو · {next.kicker}</p>
-              <h1 id="nowTitle" className="disp text-[clamp(30px,6vw,44px)] leading-[48px] text-pen">{next.title}</h1>
+              <h1 id="nowTitle" className="disp text-[clamp(30px,6vw,44px)] leading-[48px] text-pen"><Title key={next.key + next.title} text={next.title} /></h1>
               <p className="hand mt-0 text-[22px] leading-[48px]">{next.why}</p>
               <div className="my-3"><div className="meter" role="img" aria-label={fa(doneN) + ' از ' + fa(all.length) + ' کار امروز انجام شد'}><span style={{ width: (doneN / all.length) * 100 + '%' }} /></div>
                 <p className="kbd mt-2">{fa(doneN)} از {fa(all.length)} کار امروز انجام شد</p></div>
@@ -83,7 +83,7 @@ export default function Home() {
         <div className="flex items-center gap-4">
           <span className="flame scale-150" aria-hidden="true">{Icon.flame}</span>
           <div className="flex-1">
-            <h2 id="streakTitle" className="!mb-0"><span className="disp text-[34px] text-pen">{fa(cur)}</span> روز پشت سر هم</h2>
+            <h2 id="streakTitle" className="!mb-0"><span className="disp text-[34px] text-pen"><Num n={cur} size={34} /></span> روز پشت سر هم</h2>
             <p className="sub !mb-0">بهترین زنجیره: {fa(best)} روز</p>
           </div>
         </div>

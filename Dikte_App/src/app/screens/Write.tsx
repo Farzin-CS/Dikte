@@ -39,13 +39,12 @@ export default function Write() {
   return (
     <div className="grid gap-5">
       <section className="paper" aria-labelledby="wTitle">
-        <div className="margin" />
         <div className="in">
           <h1 id="wTitle" className="disp text-[clamp(26px,5vw,36px)] leading-[48px]">کلمه‌های {lname} خودت را اضافه کن</h1>
           <p className="sub">
             هر کلمه را در یک خط بنویس. معنی فارسی را بعد از = بنویس تا کارت معنی هم داشته باشی.
-            {de && <> اسم‌ها را با آرتیکلشان بنویس تا در تمرین آرتیکل هم بیایند: <Lat lang="de">der Tisch = میز</Lat></>}
-            {!de && <> مثلاً: <Lat lang="en">kitchen = آشپزخانه</Lat></>}
+            {de && <> اسم‌ها را با آرتیکلشان بنویس تا در تمرین آرتیکل هم بیایند: <span className="whitespace-nowrap"><Lat lang="de">der Tisch = میز</Lat></span></>}
+            {!de && <> مثلاً: <span className="whitespace-nowrap"><Lat lang="en">kitchen = آشپزخانه</Lat></span></>}
           </p>
           <Field className="mb-4 grid max-w-md gap-1.5">
             <label className="kbd" htmlFor="tName">نام فهرست</label>
@@ -64,9 +63,9 @@ export default function Write() {
               <b>این اسم‌ها آرتیکل ندارند:</b> <Lat lang="de">{bare.map((w) => w.w).join('، ')}</Lat>. آرتیکلشان را جلویشان بنویس (der، die یا das) تا در دیکته و تمرین آرتیکل درست بیایند.
             </div>
           )}
-          <NaturalVoice fallback={<VoiceTip />} />
+          <div className="mt-3"><NaturalVoice fallback={<VoiceTip />} /></div>
           <p className="kbd mt-2">{fa(words.length)} کلمه{de ? ' · ' + fa(words.filter((w) => w.a).length) + ' اسم با آرتیکل' : ''} · {fa(words.filter((w) => w.fa).length)} با معنی</p>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="act mt-5 flex flex-wrap gap-3">
             <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} disabled={!words.length} onClick={() => save(true)}>ذخیره و دیکته</Btn>
             <Btn size="lg" className="bg-page text-ink" disabled={!words.length} onClick={() => save(false)}>فقط ذخیره</Btn>
           </div>
