@@ -95,7 +95,7 @@ function Setup() {
   return (
     <>
       <h1 className="disp text-[clamp(26px,5vw,36px)] leading-[48px]">هر اسم را با آرتیکلش حفظ کن</h1>
-      <p className="sub">یک اسم می‌بینی و صدایش را می‌شنوی. درست را انتخاب کن: <Lat lang="de">der</Lat> یا <Lat lang="de">die</Lat> یا <Lat lang="de">das</Lat>. جواب درست را با رنگش می‌بینی و بلند می‌شنوی تا در ذهنت بماند.</p>
+      <p className="sub">اسم را ببین و <Lat lang="de">der</Lat>، <Lat lang="de">die</Lat> یا <Lat lang="de">das</Lat> را انتخاب کن.</p>
       <div className="cstats">
         <div><b><Num n={due} /></b><small>اسم برای امروز</small></div>
         <div><b>{all ? fa(Math.round(right / all * 100)) + '٪' : '–'}</b><small>جواب درست تا حالا</small></div>

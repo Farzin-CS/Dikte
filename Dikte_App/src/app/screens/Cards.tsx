@@ -66,12 +66,7 @@ function Setup() {
     <section className="paper" aria-labelledby="cTitle">
       <div className="in">
         <h1 id="cTitle" className="disp text-[clamp(26px,5vw,36px)] leading-[48px]">معنی کلمه‌ها را با کارت یاد بگیر</h1>
-        <p className="sub">هر کارت یک کلمه {LANGS[app.lang].name} است{app.lang === 'de' ? ' با آرتیکلش' : ''}. کارتی که بلد باشی دیرتر برمی‌گردد و کارتی که بلد نباشی فردا دوباره می‌آید.</p>
-        <div className="cstats">
-          <div><b><Num n={due} /></b><small>کارت امروز</small></div>
-          <div><b><Num n={known} /></b><small>کارت محکم</small></div>
-          <div><b><Num n={p.length} /></b><small>همه کارت‌ها</small></div>
-        </div>
+        <p className="sub">کارتی که بلد نباشی فردا دوباره می‌آید.</p>
         <h3 className="h3">چطور تمرین کنی؟</h3>
         <Seg aria-label="نوع تمرین" value={app.cMode} onValueChange={(v: 'mean' | 'write') => { app.cMode = v; emit() }}
           options={[{ value: 'mean', label: 'معنی را بگو', icon: Icon.eye }, { value: 'write', label: 'کلمه را بنویس', icon: Icon.pen }]} />
@@ -80,6 +75,11 @@ function Setup() {
         <div className="act mt-6 flex flex-wrap gap-3">
           <Btn size="lg" className="bg-pen text-on-pen" icon={Icon.play} onClick={() => startCards(false)}>{due ? 'شروع ' + fa(Math.min(12, due)) + ' کارت' : 'تمرین دوباره کارت‌ها'}</Btn>
           {due > 0 && <Btn size="lg" className="bg-page text-ink" onClick={() => startCards(true)}>تمرین همه کارت‌ها</Btn>}
+        </div>
+        <div className="cstats mt-6">
+          <div><b><Num n={due} /></b><small>کارت امروز</small></div>
+          <div><b><Num n={known} /></b><small>کارت محکم</small></div>
+          <div><b><Num n={p.length} /></b><small>همه کارت‌ها</small></div>
         </div>
       </div>
     </section>

@@ -24,7 +24,7 @@ Every word in the lessons has its Persian meaning, and German nouns come with th
 - **Word cards.** See the word and recall its Persian meaning, or see the meaning and write the word. Review follows a Leitner schedule.
 - **Article drill.** Practice for der, die and das, colour-coded across the app: der blue, die pink, das green. Your own nouns come first, each noun returns on a Leitner schedule, and after every answer Dikte names the ending rule (sure or usual) or says the noun is an exception.
 - **Progress.** Grade chart, practice calendar, daily streak, most frequent mistake types and a review box for misspelled words.
-- **Your own words.** Type or paste words one per line, with an optional article and Persian meaning (`der Tisch = میز`). Your words come first in dictation, cards and the article drill. Dikte flags German nouns typed without an article.
+- **Your own words.** Type or paste words one per line, with an optional article and Persian meaning (`der Tisch = میز`; a colon, a dash, a tab or the meaning first also work). Your words come first in dictation, cards and the article drill. Dikte flags German nouns typed without an article.
 - **Lessons included.** 7 German and 5 English lessons in three levels, with 96 words and their Persian meanings.
 - **Today screen.** One card shows the next thing to do today (dictation, review, cards, then articles) and how many of today's tasks are done, next to your streak for the week.
 - **Liquid Glass interface.** The header, the bottom bar, tabs, menus, dialogs, sliders, switches and notices are [Liquid Glass](https://liquidglass.onemorethink.dev/docs) components. Buttons inside the page are plain CSS in the same shape, because WebGL glass in scrolling content misdrew on some Android phones. On devices without WebGL2 each glass component draws as a plain frosted panel instead.
@@ -39,7 +39,7 @@ Built-in lessons play recorded clips of a natural voice, made with [Piper](https
 2. On **Today**, press the button on the card. It starts the next task for the day.
 3. In a dictation, press play, type the word you hear and press **Check**. The X button next to the title leaves the practice.
 4. Read the corrections. The word is shown below them with its meaning and article colour.
-5. Use the bar at the bottom for **Dictation**, **Cards**, **Articles** and **Progress**. Your own words are added from the Today and Dictation screens.
+5. Use the bar at the bottom for **Dictation**, **Cards**, **Articles** and **Progress**. The bar steps aside during a round; the X at the top leaves it. Your own words are added from the Today and Dictation screens.
 6. The gear button opens the settings: theme, reading speed, reading the next word by itself, installing the app and clearing the data.
 
 To install it as an app, use **Install** in the settings or the install icon in the address bar in Chrome or Edge, or **Share > Add to Home Screen** in Safari on iPhone and iPad.
